@@ -7,7 +7,7 @@ import PaymentModeSelect from "../../components/Common/PaymentModeSelect";
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import {
-  Box, Typography, IconButton, Button, TextField, InputAdornment, CircularProgress, Dialog, DialogContent,
+  Box, Typography, IconButton, Button, TextField, InputAdornment, CircularProgress, DialogContent,
 } from "@mui/material";
 import { Close as CloseIcon, CheckCircle as CheckCircleIcon, Payments as PaymentsIcon } from "@mui/icons-material";
 import {
@@ -17,6 +17,7 @@ import {
 import { INR } from "./dialogHelpers";
 import { useBlockWhenReadOnly } from "@hooks/useSubscriptionGuard";
 import { localDateStr } from "@utils/localDate";
+import SidePanel from "@components/SidePanel";
 
 interface Props {
   saleUuid: string;
@@ -91,7 +92,7 @@ export default function MarkRefundDialog({ saleUuid, ret, onClose, notify, minDa
   };
 
   return (
-    <Dialog
+    <SidePanel
       open onClose={onClose} maxWidth="xs" fullWidth
       PaperProps={{ sx: { borderRadius: "16px", overflow: "hidden", border: "1px solid #E2E8F0", boxShadow: "0 25px 50px -12px rgba(0,0,0,0.25)" } }}
     >
@@ -157,7 +158,7 @@ export default function MarkRefundDialog({ saleUuid, ret, onClose, notify, minDa
         </Box>
       </DialogContent>
 
-      <Box sx={{ px: 3, py: 1.75, bgcolor: "#F8FAFC", borderTop: "1px solid #F1F5F9", display: "flex", gap: 1.5 }}>
+      <Box sx={{ px: 3, py: 1, bgcolor: "#fff", borderTop: "1px solid #F1F5F9", display: "flex", gap: 1.5 }}>
         <Button variant="outlined" onClick={onClose} disabled={mutation.isPending}
           sx={{ flex: 1, py: 1, borderRadius: "12px", borderColor: "#E2E8F0", color: "#475569", bgcolor: "#fff", fontWeight: 700 }}>
           Cancel
@@ -171,6 +172,6 @@ export default function MarkRefundDialog({ saleUuid, ret, onClose, notify, minDa
           {mutation.isPending ? "Saving…" : "Save Refund"}
         </Button>
       </Box>
-    </Dialog>
+    </SidePanel>
   );
 }

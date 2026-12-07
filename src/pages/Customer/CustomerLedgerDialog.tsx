@@ -16,7 +16,7 @@
 import React, { useMemo, useState, useCallback, useEffect } from "react";
 import { closeFromControlsOnly } from "@utils/dialog";
 import {
-  Dialog,
+  
   DialogTitle,
   DialogContent,
   DialogActions,
@@ -65,6 +65,7 @@ import {
   type PaymentRow,
 } from "./useCustomerapi";
 import { DateRangeChip } from "../../components/Reports/utils/DateRangeChip";
+import SidePanel from "@components/SidePanel";
 
 // ─── Theme ────────────────────────────────────────────────────
 const theme = createTheme({
@@ -383,10 +384,10 @@ const CustomerLedgerModal: React.FC<CustomerLedgerModalProps> = ({
 
   return (
     <ThemeProvider theme={theme}>
-      <Dialog
+      <SidePanel
         open={open}
         onClose={closeFromControlsOnly(onClose)}
-        maxWidth="xl"
+        maxWidth="xl" width={1500}
         fullWidth
         PaperProps={{
           sx: { borderRadius: 2, maxWidth: "1440px" },
@@ -550,7 +551,7 @@ const CustomerLedgerModal: React.FC<CustomerLedgerModalProps> = ({
           <Box
             sx={{
               display: "grid",
-              gridTemplateColumns: { xs: "1fr", lg: "1.3fr 1fr" },
+              gridTemplateColumns: { xs: "1fr", lg: "minmax(0,1.15fr) minmax(0,1fr)" },
               gap: 3,
               alignItems: "start",
             }}
@@ -571,7 +572,8 @@ const CustomerLedgerModal: React.FC<CustomerLedgerModalProps> = ({
                 sx={{
                   border:      "1px solid #e2e8f0",
                   borderRadius: 1.5,
-                  height:      380,
+                  height:      "calc(100vh - 250px)",
+                  minHeight:   380,
                   overflow:    "auto",
                 }}
               >
@@ -719,7 +721,8 @@ const CustomerLedgerModal: React.FC<CustomerLedgerModalProps> = ({
                 sx={{
                   border:       "1px solid #e2e8f0",
                   borderRadius: 1.5,
-                  height:       380,
+                  height:       "calc(100vh - 250px)",
+                  minHeight:   380,
                   overflow:     "auto",
                 }}
               >
@@ -893,7 +896,7 @@ const CustomerLedgerModal: React.FC<CustomerLedgerModalProps> = ({
             </Button>
           </Box>
         </DialogActions>
-      </Dialog>
+      </SidePanel>
     </ThemeProvider>
   );
 };

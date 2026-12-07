@@ -48,6 +48,7 @@ import OccurrenceHistoryDialog from "./OccurrenceHistoryDialog";
 import UpdateTaskStatusModal, { type TaskStatusDetail } from "./UpdateTaskStatusModal";
 // ITEM-WISE (disabled): type ItemStatus
 import LottieLoader from "@components/LottieLoader";
+import BaseStatusChip from "@components/Common/StatusChip";
 
 
 // ─── Theme ─────────────────────────────────────────────────────────────────────
@@ -66,24 +67,12 @@ const theme = createTheme({
 
 // ─── Status helpers ───────────────────────────────────────────────────────────
 
-const STATUS_COLORS: Record<string, { bg: string; color: string }> = {
-  "Not Started": { bg: "#FEE2E2", color: "#DC2626" },
-  "Pending":     { bg: "#FEF9C3", color: "#A16207" },
-  "In Progress": { bg: "#DBEAFE", color: "#1D4ED8" },
-  "Completed":   { bg: "#DCFCE7", color: "#15803D" },
-  "Overdue":     { bg: "#FEE2E2", color: "#DC2626" },
+const CHECKLIST_TONE: Record<string, "red" | "amber" | "blue" | "green"> = {
+  "Not Started": "red", "Pending": "amber", "In Progress": "blue", "Completed": "green", "Overdue": "red",
 };
 
 function StatusChip({ status }: { status: string }) {
-  const c = STATUS_COLORS[status] ?? STATUS_COLORS["Not Started"];
-  return (
-    <Box sx={{ display: "inline-flex", alignItems: "center", gap: 0.6 }}>
-      <Box component="span" sx={{ width: 6, height: 6, borderRadius: "50%", bgcolor: c.color, flexShrink: 0 }} />
-      <Typography sx={{ fontSize: 12.5, fontWeight: 600, color: c.color, whiteSpace: "nowrap" }}>
-        {status}
-      </Typography>
-    </Box>
-  );
+  return <BaseStatusChip label={status} tone={CHECKLIST_TONE[status] ?? "red"} dot />;
 }
 
 function formatDate(dt: string | null): string {

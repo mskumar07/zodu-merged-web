@@ -4,7 +4,7 @@ import {
   Box,
   Button,
   Checkbox,
-  Dialog,
+  
   DialogActions,
   DialogContent,
   DialogTitle,
@@ -25,6 +25,7 @@ import AccountTreeOutlinedIcon from "@mui/icons-material/AccountTreeOutlined";
 import PersonOutlineIcon from "@mui/icons-material/PersonOutline";
 import type { Branch } from "@pages/auth/Authapi";
 import { useBlockWhenReadOnly } from "@hooks/useSubscriptionGuard";
+import SidePanel from "@components/SidePanel";
 
 // ── Theme ─────────────────────────────────────────────────────────────────────
 
@@ -187,7 +188,7 @@ interface Props {
 
 const inputSx = {
   "& .MuiOutlinedInput-root": {
-    bgcolor: "#F8FAFC",
+    bgcolor: "#fff",
     fontSize: 13,
     borderRadius: "8px",
     "& .MuiInputBase-input": { padding: "8px 12px" },
@@ -195,7 +196,7 @@ const inputSx = {
     "& fieldset": { borderColor: "#E2E8F0" },
     "&:hover fieldset": { borderColor: "#af101a" },
     "&.Mui-focused fieldset": { borderColor: "#af101a", borderWidth: 2 },
-    "&.Mui-disabled": { bgcolor: "#F1F5F9" },
+    "&.Mui-disabled": { bgcolor: "#fff" },
   },
   "& .MuiInputAdornment-root .MuiSvgIcon-root": {
     color: "#9CA3AF",
@@ -298,7 +299,7 @@ export default function BranchFormModal({
 
   return (
     <ThemeProvider theme={theme}>
-      <Dialog open={open} onClose={handleClose} maxWidth="sm" fullWidth>
+      <SidePanel open={open} onClose={handleClose} maxWidth="sm" fullWidth>
 
         {/* ── Header ─────────────────────────────────────────────────────────── */}
         <DialogTitle
@@ -738,7 +739,7 @@ export default function BranchFormModal({
                           </Typography>
                         )
                       }
-                      sx={{ bgcolor: "#F8FAFC", fontSize: 13, borderRadius: "8px" }}
+                      sx={{ bgcolor: "#fff", fontSize: 13, borderRadius: "8px" }}
                     >
                       <MenuItem value="" sx={{ fontSize: 13, color: "#6B7280" }}>
                         None
@@ -791,8 +792,8 @@ export default function BranchFormModal({
         <DialogActions
           sx={{
             px: 3,
-            py: 2,
-            bgcolor: "#F8FAFC",
+            py: 1,
+            bgcolor: "#fff",
             borderTop: "1px solid #F1F5F9",
             gap: 1.5,
           }}
@@ -820,7 +821,7 @@ export default function BranchFormModal({
             {submitting ? "Saving..." : isEdit ? "Save Changes" : "Save Branch"}
           </Button>
         </DialogActions>
-      </Dialog>
+      </SidePanel>
     </ThemeProvider>
   );
 }

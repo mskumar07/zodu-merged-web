@@ -1,6 +1,6 @@
 import React from "react";
 import {
-  Dialog,
+  
   DialogTitle,
   DialogContent,
   DialogActions,
@@ -11,6 +11,7 @@ import {
 import { toast } from "react-toastify";
 import { closeFromControlsOnly } from "@utils/dialog";
 import { useBlockWhenReadOnly } from "@hooks/useSubscriptionGuard";
+import SidePanel from "@components/SidePanel";
 
 interface Props {
   open: boolean;
@@ -75,7 +76,7 @@ const CreateCustomerModal: React.FC<Props> = ({ open, onClose, onSubmit, formDat
   };
 
   return (
-    <Dialog open={open} onClose={closeFromControlsOnly(onClose)}>
+    <SidePanel open={open} onClose={closeFromControlsOnly(onClose)}>
       <DialogTitle>Create New Customer</DialogTitle>
       <DialogContent>
         <Stack spacing={2} sx={{ mt: 1, width: "300px" }}>
@@ -120,7 +121,7 @@ const CreateCustomerModal: React.FC<Props> = ({ open, onClose, onSubmit, formDat
         <Button onClick={onClose}>Cancel</Button>
         <Button variant="contained" onClick={handleSubmit}>Save</Button>
       </DialogActions>
-    </Dialog>
+    </SidePanel>
   );
 };
 

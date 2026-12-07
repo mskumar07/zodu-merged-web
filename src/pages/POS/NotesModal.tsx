@@ -1,11 +1,12 @@
 import { useState, useEffect } from "react";
 import {
-  Dialog, DialogTitle, DialogContent, DialogActions,
+  DialogTitle, DialogContent, DialogActions,
   Box, Typography, TextField, Button, IconButton, Chip,
 } from "@mui/material";
 import CloseIcon           from "@mui/icons-material/Close";
 import NoteAltOutlinedIcon from "@mui/icons-material/NoteAltOutlined";
 import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutline";
+import SidePanel from "@components/SidePanel";
 
 interface Props {
   open: boolean;
@@ -30,7 +31,7 @@ export default function NoteModal({ open, onClose, orderNote, onApply }: Props) 
   };
 
   return (
-    <Dialog
+    <SidePanel
       open={open}
       onClose={onClose}
       maxWidth="xs"
@@ -139,6 +140,6 @@ export default function NoteModal({ open, onClose, orderNote, onApply }: Props) 
           Save Note
         </Button>
       </DialogActions>
-    </Dialog>
+    </SidePanel>
   );
 }

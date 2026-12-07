@@ -6,7 +6,7 @@ import PaymentModeSelect from "../../components/Common/PaymentModeSelect";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { closeFromControlsOnly } from "@utils/dialog";
 import {
-  Dialog, DialogContent, Box, Typography, IconButton, Button,
+  DialogContent, Box, Typography, IconButton, Button,
   TextField, Checkbox, Table, TableHead, TableBody,
   TableRow, TableCell, InputAdornment, CircularProgress,
 } from "@mui/material";
@@ -21,6 +21,7 @@ import CalendarTodayIcon from "@mui/icons-material/CalendarToday";
 import { useOutstandingBills, useMarkPayment } from "./useCustomerapi";
 import { useBlockWhenReadOnly } from "@hooks/useSubscriptionGuard";
 import { localDateStr } from "@utils/localDate";
+import SidePanel from "@components/SidePanel";
 
 const RED = "#D32F2F";
 
@@ -185,7 +186,7 @@ export default function MarkPaymentDialog({ customer, onClose, onSuccess }: Prop
   };
 
   return (
-    <Dialog
+    <SidePanel
       open
       onClose={closeFromControlsOnly(onClose)}
       maxWidth="md"
@@ -548,6 +549,6 @@ export default function MarkPaymentDialog({ customer, onClose, onSuccess }: Prop
           {markPayment.isPending ? "Saving…" : "Mark Payment"}
         </Button>
       </Box>
-    </Dialog>
+    </SidePanel>
   );
 }

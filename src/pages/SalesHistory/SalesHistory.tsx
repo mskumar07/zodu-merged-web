@@ -1,6 +1,8 @@
 /**
  * SalesHistoryPage.tsx
  */
+import { type ChipTone } from "@utils/softChip";
+import StatusChip from "@components/Common/StatusChip";
 import React, { useRef, useCallback, useEffect, useMemo, useState } from "react";
 import Lottie from "lottie-react";
 import loadingAnimation from "@assets/loading.json";
@@ -8,7 +10,7 @@ import { useInfiniteQuery, useQuery, QueryClient, QueryClientProvider } from "@t
 import {
   Box, Typography, Button, Stack,
   Avatar, TextField, InputAdornment, Select, MenuItem,
-  FormControl, alpha, Chip, Tabs, Tab,
+  FormControl, alpha, Tabs, Tab,
   Dialog, DialogTitle, DialogContent, DialogActions, CircularProgress,
   Grid,
 } from "@mui/material";
@@ -37,7 +39,6 @@ import DeleteReturnDialog  from "./DeleteReturnDialog";
 import SaleReturnSubRows   from "./SaleReturnSubRows";
 import DataTable           from "@utils/DataTable";
 import { MONEY_FONT, MONEY_LIMIT_TEXT, MONEY_NOTE_FONT, MONEY_TEXT_SX, moneyColumnWidth } from "@utils/tableDensity";
-import DensityToggle        from "@components/Common/DensityToggle";
 import StatCard            from "@components/StatCard";
 import SuccessToast        from "@components/Common/SuccessToast";
 import TableActionButton   from "@components/Common/TableActionButton";
@@ -86,17 +87,6 @@ const TABLE_TEXT_COLOR = "#374151";
  * A return never replaces it — the return itself is listed as its own row.
  */
 type UIStatus = "Paid" | "Partial" | "Not Paid" | "Quotation" | "Proforma";
-
-const STATUS_CONFIG: Record<
-  UIStatus,
-  { color: string; bg: string; dot: string }
-> = {
-  "Paid":      { color: "#2E7D32", bg: "#E8F5E9", dot: "#2E7D32" },
-  "Partial":   { color: "#F57C00", bg: "#FFF3E0", dot: "#F57C00" },
-  "Not Paid":  { color: "#C62828", bg: "#FFEBEE", dot: "#C62828" },
-  "Quotation": { color: "#475569", bg: "#F1F5F9", dot: "#64748B" },
-  "Proforma":  { color: "#0F766E", bg: "#CCFBF1", dot: "#14B8A6" },
-};
 
 // The API sends fully_paid / partially_paid / unpaid, and the list may also derive the two return states.
 type PaymentStatus = Sale["payment_status"] | "returned" | "partial_return";
@@ -155,32 +145,22 @@ function nonBindingStatus(sale: Sale): UIStatus | null {
   return null;
 }
 
+const STATUS_TONE: Record<UIStatus, ChipTone> = {
+  "Paid": "green", "Partial": "orange", "Not Paid": "red", "Quotation": "gray", "Proforma": "teal",
+};
+
 function StatusBadge({ status }: { status: UIStatus }) {
-  const cfg = STATUS_CONFIG[status];
-  return (
-    <Typography
-      variant="body2"
-      sx={{
-        display: "inline-flex", alignItems: "center", gap: 0.5,
-        color: cfg.color, fontWeight: 600, fontSize: BODY_FONT_SIZE,
-      }}
-    >
-      <Circle sx={{ fontSize: 8 }} />
-      {status}
-    </Typography>
-  );
+  return <StatusChip label={status} tone={STATUS_TONE[status]} dot sx={{ fontSize: BODY_FONT_SIZE }} />;
 }
 
 /** Small chip shown in the row when a return exists */
 function ReturnChip({ count, amount }: { count: number; amount: string }) {
   return (
-    <Chip
+    <StatusChip
       label={`${count} return${count > 1 ? "s" : ""} · ₹${Number(amount).toLocaleString("en-IN")}`}
-      size="small"
-      sx={{
-        mt: 0.4, height: 18, fontSize: "0.65rem", fontWeight: 600,
-        bgcolor: "#FEF2F2", color: "#B91C1C", borderRadius: "4px",
-      }}
+      tone="red"
+      size="xs"
+      sx={{ mt: 0.4 }}
     />
   );
 }
@@ -837,8 +817,6 @@ export default function SalesHistoryPage() {
               <FilterListOffIcon sx={{ fontSize: 20 }} />
             </Box>
           )}
-
-          <DensityToggle height={36} />
         </Box>
       </Box>
 

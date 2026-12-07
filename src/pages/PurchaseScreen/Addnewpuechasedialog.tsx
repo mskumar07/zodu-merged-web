@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import {
-  Dialog, DialogTitle, DialogContent, DialogActions,
+  DialogTitle, DialogContent, DialogActions,
   Box, Typography, TextField, Button, IconButton,
   Select, MenuItem, FormControl, InputAdornment,
   Table, TableHead, TableBody, TableRow, TableCell,
@@ -49,6 +49,8 @@ import { getTenantContext } from "@store/tenantContext";
 import { closeFromControlsOnly } from "@utils/dialog";
 import { useBlockWhenReadOnly } from "@hooks/useSubscriptionGuard";
 import { localDateStr } from "@utils/localDate";
+import SidePanel from "@components/SidePanel";
+import BaseStatusChip from "@components/Common/StatusChip";
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL ?? "https://api.myzodu.com";
 
@@ -272,7 +274,7 @@ function AttachmentsSection({ attachments, onAdd, onRemove, onUpload }: Attachme
           })}
         </Box>
       )}
-      <Dialog open={!!previewFile} onClose={closeFromControlsOnly(() => setPreviewFile(null))} maxWidth="md" fullWidth PaperProps={{ sx: { borderRadius: 3, overflow: "hidden" } }}>
+      <SidePanel open={!!previewFile} onClose={closeFromControlsOnly(() => setPreviewFile(null))} maxWidth="md" fullWidth PaperProps={{ sx: { borderRadius: 3, overflow: "hidden" } }}>
         <DialogTitle sx={{ px: 3, py: 2, borderBottom: "1px solid #F1F5F9", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
           <Box sx={{ display: "flex", alignItems: "center", gap: 1.5, minWidth: 0 }}>
             {previewFile && getFileIcon(previewFile.type)}
@@ -296,7 +298,7 @@ function AttachmentsSection({ attachments, onAdd, onRemove, onUpload }: Attachme
           <Typography sx={{ fontSize: 11, color: "#9CA3AF" }}>Click outside to close</Typography>
           <Button size="small" onClick={() => { onRemove(previewFile!.id); setPreviewFile(null); }} startIcon={<DeleteOutlineIcon sx={{ fontSize: 15 }} />} sx={{ color: "#EF4444", fontWeight: 700, fontSize: 12, px: 1.5, py: 0.5, borderRadius: 1.5, "&:hover": { bgcolor: "#FEF2F2" } }}>Remove File</Button>
         </DialogActions>
-      </Dialog>
+      </SidePanel>
     </Box>
   );
 }
@@ -413,7 +415,7 @@ function ItemPickerDialog({ open, onClose, alreadyAdded, addedDetails = {}, onCo
   };
 
   return (
-    <Dialog open={open} onClose={closeFromControlsOnly(handleClose)} fullWidth maxWidth="md" PaperProps={{ sx: { borderRadius: 3, maxHeight: "82vh", height:"82vh" ,display: "flex", flexDirection: "column", boxShadow: "0 25px 60px rgba(15,23,42,0.28)" } }}>
+    <SidePanel open={open} onClose={closeFromControlsOnly(handleClose)} fullWidth maxWidth="md" PaperProps={{ sx: { borderRadius: 3, maxHeight: "82vh", height:"82vh" ,display: "flex", flexDirection: "column", boxShadow: "0 25px 60px rgba(15,23,42,0.28)" } }}>
       <DialogTitle sx={{ px: 3, py: 2, borderBottom: "1px solid #F1F5F9", display: "flex", alignItems: "center", justifyContent: "space-between", flexShrink: 0 }}>
         <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
           <Box sx={{ p: 0.8, bgcolor: "rgba(210,31,60,0.08)", borderRadius: 2, display: "flex" }}><InventoryOutlinedIcon sx={{ color: "#D21F3C", fontSize: 20 }} /></Box>
@@ -428,7 +430,7 @@ function ItemPickerDialog({ open, onClose, alreadyAdded, addedDetails = {}, onCo
         </Box>
       </DialogTitle>
       <Box sx={{ px: 3, pt: 2, pb: 1.5, flexShrink: 0, borderBottom: "1px solid #F1F5F9" }}>
-        <TextField value={search} onChange={e => setSearch(e.target.value)} placeholder="Search by name or SKU…" size="small" fullWidth InputProps={{ startAdornment: <InputAdornment position="start"><SearchIcon sx={{ fontSize: 17, color: "#9CA3AF" }} /></InputAdornment> }} sx={{ "& .MuiOutlinedInput-root": { bgcolor: "#F8FAFC", borderRadius: 2, fontSize: 13, "& fieldset": { borderColor: "#E2E8F0" }, "&:hover fieldset": { borderColor: "#D21F3C" }, "&.Mui-focused fieldset": { borderColor: "#D21F3C", borderWidth: 2 } } }} />
+        <TextField value={search} onChange={e => setSearch(e.target.value)} placeholder="Search by name or SKU…" size="small" fullWidth InputProps={{ startAdornment: <InputAdornment position="start"><SearchIcon sx={{ fontSize: 17, color: "#9CA3AF" }} /></InputAdornment> }} sx={{ "& .MuiOutlinedInput-root": { bgcolor: "#fff", borderRadius: 2, fontSize: 13, "& fieldset": { borderColor: "#E2E8F0" }, "&:hover fieldset": { borderColor: "#D21F3C" }, "&.Mui-focused fieldset": { borderColor: "#D21F3C", borderWidth: 2 } } }} />
       </Box>
       <DialogContent ref={scrollRef} onScroll={e => { const t = e.currentTarget; if (frameRef.current !== null) return; frameRef.current = requestAnimationFrame(() => { loadMore(t); frameRef.current = null; }); }} sx={{ p: 0, overflowY: "auto", flex: 1, overscrollBehavior: "contain" }}>
         {isLoading ? (
@@ -479,7 +481,7 @@ function ItemPickerDialog({ open, onClose, alreadyAdded, addedDetails = {}, onCo
           </Box>
         )}
       </DialogContent>
-      <DialogActions sx={{ px: 3, py: 2, bgcolor: "#F8FAFC", borderTop: "1px solid #F1F5F9", gap: 1.5, flexShrink: 0, justifyContent: "space-between" }}>
+      <DialogActions sx={{ px: 3, py: 1, bgcolor: "#fff", borderTop: "1px solid #F1F5F9", gap: 1.5, flexShrink: 0, justifyContent: "space-between" }}>
         <Typography sx={{ fontSize: 12, color: "#9CA3AF" }}>{catalogue.length} item{catalogue.length !== 1 ? "s" : ""} shown</Typography>
         <Box sx={{ display: "flex", gap: 1.5 }}>
           <Button onClick={handleClose} sx={{ color: "#374151", fontWeight: 700, px: 2.5, py: 0.9, fontSize: 13, borderRadius: 2, "&:hover": { bgcolor: "#F3F4F6" } }}>Cancel</Button>
@@ -488,7 +490,7 @@ function ItemPickerDialog({ open, onClose, alreadyAdded, addedDetails = {}, onCo
           </Button>
         </Box>
       </DialogActions>
-    </Dialog>
+    </SidePanel>
   );
 }
 
@@ -860,7 +862,7 @@ export default function AddNewPurchaseDialog({
 
   const inputSx = {
     "& .MuiOutlinedInput-root": {
-      bgcolor: "#F8FAFC", fontSize: 13, borderRadius: "8px",
+      bgcolor: "#fff", fontSize: 13, borderRadius: "8px",
       "& fieldset": { borderColor: "#E2E8F0" },
       "&:hover fieldset": { borderColor: "#D21F3C" },
       "&.Mui-focused fieldset": { borderColor: "#D21F3C", borderWidth: 2 },
@@ -880,7 +882,7 @@ export default function AddNewPurchaseDialog({
     <ThemeProvider theme={theme}>
       <ItemPickerDialog open={pickerOpen} onClose={() => setPickerOpen(false)} alreadyAdded={alreadyAdded} addedDetails={addedDetails} onConfirm={handlePickerConfirm} />
 
-      <Dialog open={open} onClose={closeFromControlsOnly(handleDiscard)} fullWidth maxWidth="lg" PaperProps={{ sx: { borderRadius: 3, maxHeight: "90vh", display: "flex", flexDirection: "column", boxShadow: "0 25px 60px rgba(15,23,42,0.2)" } }}>
+      <SidePanel open={open} onClose={closeFromControlsOnly(handleDiscard)} fullWidth maxWidth="lg" PaperProps={{ sx: { borderRadius: 3, maxHeight: "90vh", display: "flex", flexDirection: "column", boxShadow: "0 25px 60px rgba(15,23,42,0.2)" } }}>
 
         {/* Header */}
         <DialogTitle sx={{ px: 3, py: 2, borderBottom: "1px solid #F1F5F9", display: "flex", alignItems: "center", justifyContent: "space-between", flexShrink: 0, position: "sticky", top: 0, zIndex: 10, bgcolor: "#fff" }}>
@@ -964,7 +966,7 @@ export default function AddNewPurchaseDialog({
                     ...inputSx,
                     "& .MuiOutlinedInput-root": {
                       ...inputSx["& .MuiOutlinedInput-root"],
-                      bgcolor: "#F8FAFC",
+                      bgcolor: "#fff",
                       fontSize: 13,
                       borderRadius: "8px",
                     },
@@ -1211,7 +1213,7 @@ export default function AddNewPurchaseDialog({
                 </Box>
                 <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
                   <Typography sx={{ fontSize: 12, color: "#6B7280", fontWeight: 500 }}>Status</Typography>
-                  <Chip label={paymentStatus().toUpperCase()} size="small" sx={{ fontSize: 10, fontWeight: 800, height: 20, ...(paymentStatus() === "paid" && { bgcolor: "#F0FDF4", color: "#166534" }), ...(paymentStatus() === "partial" && { bgcolor: "#FFFBEB", color: "#92400E" }), ...(paymentStatus() === "pending" && { bgcolor: "#F3F4F6", color: "#374151" }) }} />
+                  <BaseStatusChip label={paymentStatus().toUpperCase()} tone={paymentStatus() === "paid" ? "green" : paymentStatus() === "partial" ? "orange" : "red"} dot size="xs" />
                 </Box>
               </Paper>
 
@@ -1274,7 +1276,7 @@ export default function AddNewPurchaseDialog({
         </DialogContent>
 
         {/* Footer */}
-        <DialogActions sx={{ px: 3, py: 2, bgcolor: "#F8FAFC", borderTop: "1px solid #F1F5F9", gap: 1.5, flexShrink: 0 }}>
+        <DialogActions sx={{ px: 3, py: 1, bgcolor: "#fff", borderTop: "1px solid #F1F5F9", gap: 1.5, flexShrink: 0 }}>
           <Button onClick={handleDiscard} sx={{ color: "#374151", fontWeight: 700, px: 3, py: 1, fontSize: 13, borderRadius: 2, "&:hover": { bgcolor: "#F3F4F6" } }}>Discard</Button>
           <Button variant="contained" onClick={handleSave}
             startIcon={isBusy ? <CircularProgress size={15} sx={{ color: "#fff" }} /> : <SaveOutlinedIcon sx={{ fontSize: 17 }} />}
@@ -1284,7 +1286,7 @@ export default function AddNewPurchaseDialog({
           </Button>
         </DialogActions>
        
-      </Dialog>
+      </SidePanel>
         <VendorEditDeleteDialogs actions={vendorActions} vendorType="Purchase" />
 
         <SuccessToast message={successMsg} onClose={() => setSuccessMsg("")} />

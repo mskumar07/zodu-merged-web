@@ -9,7 +9,7 @@ import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   Box, Typography, IconButton, Button, TextField, InputAdornment, CircularProgress,
-  Dialog, DialogContent,
+  DialogContent,
 } from "@mui/material";
 import {
   Close as CloseIcon,
@@ -26,6 +26,7 @@ import {
   type Sale,
 } from "./useSaleshistory";
 import { useBlockWhenReadOnly } from "@hooks/useSubscriptionGuard";
+import SidePanel from "@components/SidePanel";
 
 interface Props {
   sale:      Sale;
@@ -127,7 +128,7 @@ export default function MarkPaymentDialog({ sale, onClose, onSuccess, notify }: 
   };
 
   return (
-    <Dialog
+    <SidePanel
       open
       onClose={onClose}
       maxWidth="xs"
@@ -267,7 +268,7 @@ export default function MarkPaymentDialog({ sale, onClose, onSuccess, notify }: 
 
       {/* ── Footer ─────────────────────────────────────────────── */}
       <Box sx={{
-        px: 3, py: 1.75, bgcolor: "#F8FAFC",
+        px: 3, py: 1, bgcolor: "#fff",
         borderTop: "1px solid #F1F5F9",
         display: "flex", gap: 1.5, width: "100%",
       }}>
@@ -307,6 +308,6 @@ export default function MarkPaymentDialog({ sale, onClose, onSuccess, notify }: 
           {mutation.isPending ? "Saving…" : "Save Payment"}
         </Button>
       </Box>
-    </Dialog>
+    </SidePanel>
   );
 }

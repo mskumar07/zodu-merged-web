@@ -7,7 +7,7 @@ import {
   Box,
   Button,
   CircularProgress,
-  Dialog,
+  
   DialogContent,
   DialogTitle,
   Divider,
@@ -71,6 +71,8 @@ import LoggedInDevices from "./LoggedInDevices";
 import { setCompanies, BusinessType, BranchId, ZoduId } from "@store/slices/userSlice";
 import type { PendingSignup } from "@utils/pendingSignup";
 import { getBranchSubscription } from "@utils/subscription";
+import SidePanel from "@components/SidePanel";
+import StatusChip from "@components/Common/StatusChip";
 
 const PHONE_REGEX = /^[0-9]{10}$/;
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -256,25 +258,7 @@ const formatLocation = (branch?: Branch) => {
 };
 
 function StatusPill({ label }: { label: string }) {
-  const active = label.toLowerCase() === "active";
-  return (
-    <Box
-      component="span"
-      sx={{
-        display: "inline-flex",
-        px: 1.25,
-        py: 0.35,
-        borderRadius: 1,
-        fontSize: 12,
-        fontWeight: 700,
-        bgcolor: active ? "#e8f7ee" : "#fdecef",
-        color: active ? "#16a34a" : redTint,
-        whiteSpace: "nowrap",
-      }}
-    >
-      {label}
-    </Box>
-  );
+  return <StatusChip label={label} tone={label.toLowerCase() === "active" ? "green" : "red"} dot />;
 }
 
 function HeaderStat({ icon, iconColor, label, children }: { icon: ReactNode; iconColor: string; label: string; children: ReactNode }) {
@@ -1404,7 +1388,7 @@ export default function Setting() {
       />
 
       {/* Company Details Modal */}
-      <Dialog
+      <SidePanel
         open={Boolean(viewingCompany)}
         onClose={() => setViewingCompany(null)}
         maxWidth="md"
@@ -1522,10 +1506,10 @@ export default function Setting() {
             </Box>
           )}
         </DialogContent>
-      </Dialog>
+      </SidePanel>
 
       {/* Branch Details Modal */}
-      <Dialog
+      <SidePanel
         open={Boolean(viewingBranch)}
         onClose={() => setViewingBranch(null)}
         maxWidth="md"
@@ -1651,7 +1635,7 @@ export default function Setting() {
             </Box>
           )}
         </DialogContent>
-      </Dialog>
+      </SidePanel>
 
       <SuccessToast
         message={successMessage || ""}

@@ -67,6 +67,8 @@ import { useModulePermission } from "@hooks/useModulePermission";
 import { useSubscriptionGuard } from "@hooks/useSubscriptionGuard";
 import ItemThumb from "@components/Common/ItemThumb";
 import TableActionButton from "@components/Common/TableActionButton";
+import SidePanel from "@components/SidePanel";
+import BaseStatusChip from "@components/Common/StatusChip";
 
 type MenuTab = "all" | "food" | "product" | "Category";
 
@@ -162,7 +164,7 @@ const ItemDetailDialog: React.FC<{
   const initials = item.menu_name.slice(0, 2).toUpperCase();
 
   return (
-    <Dialog
+    <SidePanel
       open={!!item}
       onClose={onClose}
       maxWidth="sm"
@@ -251,29 +253,8 @@ const ItemDetailDialog: React.FC<{
               #{item.menu_code} · {item.category}
             </Typography>
 
-            <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
-              <Box
-                sx={{
-                  width: 8,
-                  height: 8,
-                  borderRadius: "50%",
-                  bgcolor: item.active ? "#16a34a" : "#6b7280",
-                  flexShrink: 0,
-                }}
-              />
-              <Typography
-                sx={{
-                  fontSize: "0.72rem",
-                  fontWeight: 600,
-                  color: item.active ? "#15803d" : "#4b5563",
-                  bgcolor: item.active ? "#dcfce7" : "#f3f4f6",
-                  px: 1,
-                  py: 0.2,
-                  borderRadius: "20px",
-                }}
-              >
-                {item.active ? "Active" : "Inactive"}
-              </Typography>
+            <Box sx={{ display: "flex", alignItems: "center" }}>
+              <BaseStatusChip label={item.active ? "Active" : "Inactive"} tone={item.active ? "green" : "gray"} dot size="xs" />
             </Box>
 
             <Box sx={{ display: "flex", flexWrap: "wrap", gap: 0.6 }}>
@@ -542,7 +523,7 @@ const ItemDetailDialog: React.FC<{
           Edit Item
         </Button>
       </Box>
-    </Dialog>
+    </SidePanel>
   );
 };
 

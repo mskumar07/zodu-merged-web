@@ -1,7 +1,7 @@
 //Z-T87 updated Item view modal
 import React from "react";
 import {
-  Dialog,
+  
   DialogTitle,
   DialogContent,
   Typography,
@@ -14,6 +14,7 @@ import { Formik, Form, FieldArray } from "formik";
 import * as Yup from "yup";
 import FormikTextInput from "@components/FormikTextInput"; // your reusable Formik input
 import CalendarTodayIcon from "@mui/icons-material/CalendarToday";
+import SidePanel from "@components/SidePanel";
 
 // ✅ Props
 interface Props {
@@ -63,7 +64,7 @@ const InventoryModal: React.FC<Props> = ({
 
 
   return (
-    <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth>
+    <SidePanel open={open} onClose={onClose} maxWidth="sm" fullWidth>
       <Formik
         initialValues={initialValues}
         validationSchema={validationSchema}
@@ -170,7 +171,7 @@ const InventoryModal: React.FC<Props> = ({
           </Form>
         )}
       </Formik>
-    </Dialog>
+    </SidePanel>
   );
 };
 

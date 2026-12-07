@@ -7,7 +7,7 @@
  */
 import { memo, useCallback, useMemo, useState } from "react";
 import {
-  Box, Button, Checkbox, CircularProgress, Collapse, Dialog, IconButton, MenuItem,
+  Box, Button, Checkbox, CircularProgress, Collapse, IconButton, MenuItem,
   Select, Skeleton, TextField, Typography, alpha,
 } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
@@ -26,6 +26,7 @@ import {
 } from "./usePurchaseReturnApi";
 import { localDateStr, toDateInputValue } from "@utils/localDate";
 import { ReturnDateInput, useReturnDate } from "@components/Common/ReturnDateInput";
+import SidePanel from "@components/SidePanel";
 
 export type Notify = (message: string, severity?: "success" | "error") => void;
 
@@ -463,7 +464,7 @@ function Form({ data, ret, editReturn, onClose, notify }: {
       </Box>
 
       {/* Footer */}
-      <Box sx={{ display: "flex", justifyContent: "flex-end", alignItems: "center", gap: 2, flexWrap: "wrap", px: 3, py: 2, bgcolor: "#F8FAFC", borderTop: "1px solid #EEF2F7" }}>
+      <Box sx={{ display: "flex", justifyContent: "flex-end", alignItems: "center", gap: 2, flexWrap: "wrap", px: 3, py: 1, bgcolor: "#fff", borderTop: "1px solid #EEF2F7" }}>
         <Box sx={{ display: "flex", gap: 1.5 }}>
           <Button variant="outlined" onClick={onClose} disabled={submitting}
             sx={{ borderRadius: "10px", px: 3, py: 1.1, borderColor: "#E2E8F0", bgcolor: "#fff", color: "#0F172A", fontWeight: 700 }}>
@@ -507,9 +508,9 @@ function Body({ target, onClose, notify }: { target: PurchaseReturnTarget } & Pi
 
 export default function PurchaseReturnDialog({ target, onClose, notify }: Props) {
   return (
-    <Dialog open={!!target} onClose={onClose} maxWidth="lg" fullWidth
+    <SidePanel open={!!target} onClose={onClose} maxWidth="lg" fullWidth
       PaperProps={{ sx: { borderRadius: "16px", maxHeight: "94vh", display: "flex", flexDirection: "column", overflow: "hidden" } }}>
       {target && <Body key={`${target.purchaseId}:${target.editReturn?.return_uuid ?? "new"}`} target={target} onClose={onClose} notify={notify} />}
-    </Dialog>
+    </SidePanel>
   );
 }

@@ -23,6 +23,7 @@ import {
 } from "./usePurchaseReturnApi";
 import type { Notify } from "./PurchaseReturnDialog";
 import { localDateStr } from "@utils/localDate";
+import SidePanel from "@components/SidePanel";
 
 const num = (v: unknown) => Number(v ?? 0) || 0;
 const INR = (v: number) => `₹${v.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
@@ -83,7 +84,7 @@ export function MarkPurchaseRefundDialog({ ret, onClose, notify }: { ret: Refund
   };
 
   return (
-    <Dialog open onClose={mutation.isPending ? undefined : onClose} maxWidth="xs" fullWidth PaperProps={{ sx: paperSx }}>
+    <SidePanel open onClose={mutation.isPending ? undefined : onClose} maxWidth="xs" fullWidth PaperProps={{ sx: paperSx }}>
       <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", px: 3, py: 1.5, borderBottom: "1px solid #F1F5F9" }}>
         <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
           <Box sx={{ p: 1, borderRadius: "8px", bgcolor: "rgba(210,4,45,0.1)", display: "flex" }}>
@@ -147,7 +148,7 @@ export function MarkPurchaseRefundDialog({ ret, onClose, notify }: { ret: Refund
         </Box>
       </DialogContent>
 
-      <Box sx={{ px: 3, py: 1.75, bgcolor: "#F8FAFC", borderTop: "1px solid #F1F5F9", display: "flex", gap: 1.5 }}>
+      <Box sx={{ px: 3, py: 1, bgcolor: "#fff", borderTop: "1px solid #F1F5F9", display: "flex", gap: 1.5 }}>
         <Button variant="outlined" onClick={onClose} disabled={mutation.isPending}
           sx={{ flex: 1, py: 1, borderRadius: "12px", borderColor: "#E2E8F0", color: "#475569", bgcolor: "#fff", fontWeight: 700 }}>
           Cancel
@@ -158,7 +159,7 @@ export function MarkPurchaseRefundDialog({ ret, onClose, notify }: { ret: Refund
           {mutation.isPending ? "Saving…" : "Save Refund"}
         </Button>
       </Box>
-    </Dialog>
+    </SidePanel>
   );
 }
 

@@ -8,10 +8,10 @@
  */
 import { memo } from "react";
 import { Box, Button, Typography, TableRow, TableCell } from "@mui/material";
-import { Circle } from "@mui/icons-material";
 import TableActionButton from "@components/Common/TableActionButton";
 import { MONEY_TEXT_SX, TABLE_COLORS, useTableBodyCellSx } from "@utils/tableDensity";
 import type { PurchaseRefundStatus, PurchaseReturnListRow, PurchaseRow } from "./usePuchaseapi";
+import StatusChip from "@components/Common/StatusChip";
 
 interface Props {
   purchase:     PurchaseRow;
@@ -92,10 +92,7 @@ function PurchaseReturnSubRows({ purchase, returns, columnKeys, canEdit, onView,
               return (
                 <Box sx={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 0.5 }}>
                   <Box sx={{ display: "flex", alignItems: "center", gap: 1, flexWrap: "nowrap" }}>
-                    <Typography sx={{ fontSize: 13, fontWeight: 600, color: refund.color, display: "inline-flex", alignItems: "center", gap: 0.5, minWidth: 70 }}>
-                      <Circle sx={{ fontSize: 8 }} />
-                      {refund.label}
-                    </Typography>
+                    <StatusChip label={refund.label} tone={refund.color === "#2E7D32" ? "green" : refund.color === "#F57C00" ? "orange" : "red"} dot sx={{ fontSize: 13 }} />
                     {canPay && (
                       <Button size="small" variant="contained" disableElevation disabled={!canEdit} onClick={() => onMarkRefund(r)}
                         sx={{ fontSize: "0.65rem", py: 0.2, px: 1.25, height: 22, whiteSpace: "nowrap", textTransform: "none", fontWeight: 700 }}>

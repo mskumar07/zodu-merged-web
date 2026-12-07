@@ -15,7 +15,7 @@
 import { useEffect, useMemo, useState } from "react";
 import {
   Box, Typography, TextField, InputAdornment, IconButton, Button,
-  Dialog, DialogTitle, DialogContent, DialogActions, Checkbox, Chip, Collapse, Tooltip,
+  DialogTitle, DialogContent, DialogActions, Checkbox, Chip, Collapse, Tooltip,
   CircularProgress,
 } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
@@ -32,6 +32,7 @@ import {
   useKotCounters, useAddKotCounter, useKotAssignment, useAssignKotCounterItems,
   type KotCounter, type KotAssignmentItem,
 } from "./kotApi";
+import SidePanel from "@components/SidePanel";
 
 const RED = "#d32f2f";
 const NAVY = "#1e2a5e";
@@ -64,7 +65,7 @@ function AddKotCounterDialog({
   };
 
   return (
-    <Dialog
+    <SidePanel
       open={open}
       onClose={closeFromControlsOnly(onClose)}
       maxWidth="xs"
@@ -138,7 +139,7 @@ function AddKotCounterDialog({
           {isSaving ? "Adding…" : "Add Counter"}
         </Button>
       </DialogActions>
-    </Dialog>
+    </SidePanel>
   );
 }
 
@@ -323,10 +324,10 @@ export default function KotPrinterAssignModal({ open, onClose, branchId, zoduId,
 
   return (
     <>
-    <Dialog
+    <SidePanel
       open={open}
       onClose={closeFromControlsOnly(handleClose)}
-      maxWidth={false}
+      maxWidth={false} width={1280}
       PaperProps={{
         sx: {
           width: 1280, maxWidth: "95vw", borderRadius: 3, overflow: "hidden",
@@ -335,7 +336,7 @@ export default function KotPrinterAssignModal({ open, onClose, branchId, zoduId,
       }}
     >
       {/* ── Header ── */}
-      <Box sx={{ display: "flex", alignItems: "flex-start", gap: 1.5, px: 3, pt: 2.5, pb: 2, borderBottom: "1px solid #eef0f3", flexShrink: 0 }}>
+      <Box sx={{ display: "flex", alignItems: "flex-start", gap: 1.5, px: 3, pt: 1.25, pb: 1.25, borderBottom: "1px solid #eef0f3", flexShrink: 0 }}>
         <Box
           sx={{
             width: 40, height: 40, borderRadius: "10px", flexShrink: 0,
@@ -650,7 +651,7 @@ export default function KotPrinterAssignModal({ open, onClose, branchId, zoduId,
       </Box>
 
       {/* ── Footer ── */}
-      <Box sx={{ display: "flex", justifyContent: "flex-end", gap: 1.25, px: 3, py: 2, borderTop: "1px solid #eef0f3", bgcolor: "#fafafa", flexShrink: 0 }}>
+      <Box sx={{ display: "flex", justifyContent: "flex-end", gap: 1.25, px: 3, py: 1, borderTop: "1px solid #eef0f3", bgcolor: "#fff", flexShrink: 0 }}>
         <Button
           onClick={handleClose}
           variant="outlined"
@@ -686,7 +687,7 @@ export default function KotPrinterAssignModal({ open, onClose, branchId, zoduId,
         isSaving={isAddingCounter}
         apiError={addCounterError}
       />
-    </Dialog>
+    </SidePanel>
 
     <SuccessToast message={assignError} severity="error" onClose={() => setAssignError("")} />
     </>

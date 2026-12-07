@@ -27,6 +27,7 @@ import {
 } from './useInventoryapi';
 import StockHistoryModal from './StockHistoryModal';
 import { useModulePermission } from '@hooks/useModulePermission';
+import StatusChip from '@components/Common/StatusChip';
 
 export default function InventoryScreenRoot() {
   return <InventoryScreen />;
@@ -47,20 +48,15 @@ const TABLE_TEXT_COLOR = '#374151';
 
 
 // ── Stock status badge ─────────────────────────────────────────
-const STATUS_MAP: Record<StockStatus, { label: string; color: string; dot: string }> = {
-  in_stock:     { label: 'In Stock',    color: '#16a34a', dot: '#22c55e' },
-  low_stock:    { label: 'Low Stock',   color: '#d97706', dot: '#f59e0b' },
-  out_of_stock: { label: 'Out Stock',   color: '#dc2626', dot: '#ef4444' },
+const STATUS_MAP: Record<StockStatus, { label: string; tone: 'green' | 'orange' | 'red' }> = {
+  in_stock:     { label: 'In Stock',    tone: 'green' },
+  low_stock:    { label: 'Low Stock',   tone: 'orange' },
+  out_of_stock: { label: 'Out Stock',   tone: 'red' },
 };
 
 const StatusBadge: React.FC<{ status: StockStatus }> = ({ status }) => {
-  const { label, color, dot } = STATUS_MAP[status] ?? STATUS_MAP.in_stock;
-  return (
-    <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.6 }}>
-      <Box sx={{ width: 7, height: 7, borderRadius: '50%', bgcolor: dot }} />
-      <Typography variant="body2" fontWeight={600} sx={{ color }}>{label}</Typography>
-    </Box>
-  );
+  const { label, tone } = STATUS_MAP[status] ?? STATUS_MAP.in_stock;
+  return <StatusChip label={label} tone={tone} dot sx={{ fontSize: 13 }} />;
 };
 
 // ── Map row to product function (outside component) ──────────

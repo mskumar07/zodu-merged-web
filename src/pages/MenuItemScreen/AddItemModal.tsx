@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import {
-  Dialog, DialogTitle, DialogContent, DialogActions,
+  DialogTitle, DialogContent, DialogActions,
   Box, Typography, TextField, Button, IconButton,
   ToggleButtonGroup, ToggleButton, FormControl,
   MenuItem, InputAdornment, Tooltip, CircularProgress,
@@ -42,6 +42,7 @@ import {
 import AddCategoryDialog from './AddCategoryDialog';
 import { closeFromControlsOnly } from "@utils/dialog";
 import { useBlockWhenReadOnly } from "@hooks/useSubscriptionGuard";
+import SidePanel from "@components/SidePanel";
 
 interface AddItemModalProps {
   open:      boolean;
@@ -494,15 +495,15 @@ const AddItemModal: React.FC<AddItemModalProps> = ({ open, onClose, onSave, edit
 
   return (
     <>
-      <Dialog open={open} onClose={closeFromControlsOnly(handleClose)} maxWidth="md" fullWidth
+      <SidePanel open={open} onClose={closeFromControlsOnly(handleClose)} maxWidth="md" fullWidth
         PaperProps={{ sx: { borderRadius: 1.5, boxShadow: '0 32px 80px rgba(0,0,0,0.22)', maxHeight: '92vh' } }}
         BackdropProps={{ sx: { bgcolor: 'rgba(15,23,42,0.65)', backdropFilter: 'blur(3px)' } }}>
 
         {/* ── Header ── */}
         <DialogTitle sx={{ p: 0 }}>
-          <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', px: 3, py: 2.5, borderBottom: '1px solid', borderColor: 'divider' }}>
+          <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', px: 3, py: 0.75, borderBottom: '1px solid', borderColor: 'divider' }}>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-              <Box sx={{ width: 42, height: 42, borderRadius: '50%', bgcolor: 'rgba(210,18,46,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <Box sx={{ width: 34, height: 34, borderRadius: '50%', bgcolor: 'rgba(210,18,46,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                 <AddCircleIcon sx={{ color: 'primary.main', fontSize: 22 }} />
               </Box>
               <Box>
@@ -1029,7 +1030,7 @@ const AddItemModal: React.FC<AddItemModalProps> = ({ open, onClose, onSave, edit
             {saving ? 'Saving…' : 'Save Item'}
           </Button>
         </DialogActions>
-      </Dialog>
+      </SidePanel>
 
       <CameraBarcodeScanner
         open={cameraScanOpen}

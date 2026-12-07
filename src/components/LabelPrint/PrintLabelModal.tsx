@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  Box, Button, Checkbox, CircularProgress, Dialog, FormControl, FormControlLabel,
+  Box, Button, Checkbox, CircularProgress, FormControl, FormControlLabel,
   IconButton, InputAdornment, MenuItem, Radio, RadioGroup, Select, TextField, Typography,
 } from '@mui/material';
 import CloseIcon from '@mui/icons-material/Close';
@@ -16,6 +16,7 @@ import {
   LabelView, printLabels, printableLabelSize, LABEL_SIZES, DEFAULT_LABEL_OPTIONS, DEFAULT_LABEL_GAP_MM,
   type CodeType, type LabelType, type LabelOptions, type LabelItem,
 } from './labelRender';
+import SidePanel from "@components/SidePanel";
 
 const RED = '#D2122E';
 const PREVIEW_SCALE = 2.4; // 1 mm ≈ 3.78 px, so a 50 mm label is magnified for the preview
@@ -404,11 +405,11 @@ export default function PrintLabelModal(
   { open, onClose, useDataSource }: { open: boolean; onClose: () => void; useDataSource: UseLabelDataSource },
 ) {
   return (
-    <Dialog
-      open={open} onClose={closeFromControlsOnly(onClose)} fullWidth maxWidth="lg"
+    <SidePanel
+      open={open} onClose={closeFromControlsOnly(onClose)} fullWidth maxWidth="lg" width={1240}
       PaperProps={{ sx: { borderRadius: 2, maxHeight: '94vh' } }}
     >
       <PrintLabelBody onClose={onClose} useDataSource={useDataSource} />
-    </Dialog>
+    </SidePanel>
   );
 }

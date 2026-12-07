@@ -3,7 +3,7 @@ import {
   Box,
   Button,
   Checkbox,
-  Dialog,
+  
   DialogActions,
   DialogContent,
   DialogTitle,
@@ -30,6 +30,7 @@ import StorefrontIcon from "@mui/icons-material/Storefront";
 import RestaurantMenuIcon from "@mui/icons-material/RestaurantMenu";
 import type { CompanyDetails, CompanyWithBranches } from "@pages/auth/Authapi";
 import { useBlockWhenReadOnly } from "@hooks/useSubscriptionGuard";
+import SidePanel from "@components/SidePanel";
 
 const theme = createTheme({
   palette: {
@@ -177,7 +178,7 @@ interface Props {
 
 const inputSx = {
   "& .MuiOutlinedInput-root": {
-    bgcolor: "#F8FAFC",
+    bgcolor: "#fff",
     fontSize: 13,
     borderRadius: "8px",
     "& .MuiInputBase-input": { padding: "8px 12px" },
@@ -311,7 +312,7 @@ export default function BusinessFormModal({
 
   return (
     <ThemeProvider theme={theme}>
-      <Dialog open={open} onClose={handleClose} maxWidth="sm" fullWidth>
+      <SidePanel open={open} onClose={handleClose} maxWidth="sm" fullWidth>
         <DialogTitle
           sx={{
             px: 3,
@@ -463,7 +464,7 @@ export default function BusinessFormModal({
                           <Typography sx={{ fontSize: 13, color: "#0F172A" }}>{value}</Typography>
                         </Box>
                       )}
-                      sx={{ bgcolor: "#F8FAFC", fontSize: 13, borderRadius: "8px" }}
+                      sx={{ bgcolor: "#fff", fontSize: 13, borderRadius: "8px" }}
                     >
                       <MenuItem value="Retail" sx={{ fontSize: 13 }}>
                         <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
@@ -696,7 +697,7 @@ export default function BusinessFormModal({
                           },
                         },
                       }}
-                      sx={{ bgcolor: "#F8FAFC", fontSize: 13, borderRadius: "8px" }}
+                      sx={{ bgcolor: "#fff", fontSize: 13, borderRadius: "8px" }}
                     >
                       <ListSubheader
                         sx={{
@@ -724,7 +725,7 @@ export default function BusinessFormModal({
                           }}
                           sx={{
                             "& .MuiOutlinedInput-root": {
-                              bgcolor: "#F8FAFC",
+                              bgcolor: "#fff",
                               fontSize: 12.5,
                               borderRadius: 1.5,
                             },
@@ -942,8 +943,8 @@ export default function BusinessFormModal({
         <DialogActions
           sx={{
             px: 3,
-            py: 2,
-            bgcolor: "#F8FAFC",
+            py: 1,
+            bgcolor: "#fff",
             borderTop: "1px solid #F1F5F9",
             gap: 1.5,
           }}
@@ -980,7 +981,7 @@ export default function BusinessFormModal({
             {submitting ? "Saving..." : isEdit ? "Save Changes" : "Save Business"}
           </Button>
         </DialogActions>
-      </Dialog>
+      </SidePanel>
     </ThemeProvider>
   );
 }

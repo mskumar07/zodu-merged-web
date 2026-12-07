@@ -2,7 +2,7 @@ import CheckRoundedIcon from "@mui/icons-material/CheckRounded";
 import React, { useState, useCallback, useEffect } from "react";
 import { closeFromControlsOnly } from "@utils/dialog";
 import {
-  Dialog, DialogTitle, DialogContent, DialogActions,
+  DialogTitle, DialogContent, DialogActions,
   Box, Button, TextField, Typography, IconButton,
   CircularProgress, Divider, Switch, Select, MenuItem,
   FormControl,
@@ -42,6 +42,7 @@ import {
 } from "./checklistNewApi";
 import { EvidenceThumb } from "./UpdateTaskStatusModal";
 import { useBlockWhenReadOnly } from "@hooks/useSubscriptionGuard";
+import SidePanel from "@components/SidePanel";
 
 // ─── Theme ──────────────────────────────────────────────────────────────────────
 
@@ -541,7 +542,7 @@ export default function CreateTaskModal({ open, onClose, onSuccess, onError, edi
   // ─── Render ──────────────────────────────────────────────────────────────────────
   return (
     <ThemeProvider theme={theme}>
-      <Dialog
+      <SidePanel
         open={open}
         onClose={closeFromControlsOnly(handleClose)}
         maxWidth="md"
@@ -1155,7 +1156,7 @@ export default function CreateTaskModal({ open, onClose, onSuccess, onError, edi
             {isCreating ? "Creating..." : isUpdating ? "Updating..." : isUploading || attachmentsUploading ? "Uploading..." : isEditMode ? "Update Task" : "Create Task"}
           </Button>
         </DialogActions>
-      </Dialog>
+      </SidePanel>
     </ThemeProvider>
   );
 }

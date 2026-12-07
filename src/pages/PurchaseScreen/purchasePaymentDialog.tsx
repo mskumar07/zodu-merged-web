@@ -8,7 +8,7 @@ import PaymentModeSelect from "../../components/Common/PaymentModeSelect";
 import { useState } from "react";
 import {
   Box, Typography, IconButton, Button, TextField, InputAdornment, CircularProgress,
-  Dialog, DialogContent,
+  DialogContent,
 } from "@mui/material";
 import {
   Close as CloseIcon,
@@ -20,6 +20,7 @@ import { closeFromControlsOnly } from "@utils/dialog";
 import { useBlockWhenReadOnly } from "@hooks/useSubscriptionGuard";
 import type { Notify } from "./PurchaseReturnDialog";
 import { localDateStr } from "@utils/localDate";
+import SidePanel from "@components/SidePanel";
 
 interface Props {
   purchase: any;
@@ -106,7 +107,7 @@ const handleSubmit = () => {
 };
 
   return (
-    <Dialog
+    <SidePanel
       open
       onClose={closeFromControlsOnly(onClose)}
       maxWidth="xs"
@@ -250,7 +251,7 @@ const handleSubmit = () => {
 
       {/* ── Footer ─────────────────────────────────────────────── */}
       <Box sx={{
-        px: 3, py: 1.75, bgcolor: "#F8FAFC",
+        px: 3, py: 1, bgcolor: "#fff",
         borderTop: "1px solid #F1F5F9",
         display: "flex", gap: 1.5, width: "100%",
       }}>
@@ -290,6 +291,6 @@ const handleSubmit = () => {
           {markPayment.isPending ? "Saving…" : "Save Payment"}
         </Button>
       </Box>
-    </Dialog>
+    </SidePanel>
   );
 }

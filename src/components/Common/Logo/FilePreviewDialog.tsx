@@ -4,7 +4,7 @@ import {
   Typography,
   Chip,
   Paper,
-  Dialog,
+  
 } from "@mui/material";
 import DeleteIcon from "@mui/icons-material/Delete";
 import CloseIcon from "@mui/icons-material/Close";
@@ -15,6 +15,7 @@ import InsertDriveFileIcon from "@mui/icons-material/InsertDriveFile";
 import ImageIcon from "@mui/icons-material/Image";
 import { useState } from "react";
 import FilePreviewDialog from "./FilePreviewDialog";
+import SidePanel from "@components/SidePanel";
 
 interface MultiFileUploadProps {
   files: File[];
@@ -288,7 +289,7 @@ const MultiFileUpload: React.FC<MultiFileUploadProps> = ({
 
       {/* Custom preview for existing files */}
       {previewFile?.type === "existing" && previewFile.url && (
-        <Dialog
+        <SidePanel
           open={!!previewFile}
           onClose={() => setPreviewFile(null)}
           maxWidth="md"
@@ -341,7 +342,7 @@ const MultiFileUpload: React.FC<MultiFileUploadProps> = ({
                 </Typography>
               )}
           </Box>
-        </Dialog>
+        </SidePanel>
       )}
     </Box>
   );

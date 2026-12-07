@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import {
-  Autocomplete, Box, Button, Chip, CircularProgress, Dialog, DialogActions, DialogContent, Divider,
+  Autocomplete, Box, Button, Chip, CircularProgress, DialogActions, DialogContent, Divider,
   IconButton, MenuItem, Paper, Select, Stack, Switch, TextField, ToggleButton, ToggleButtonGroup,
   Tooltip, Typography,
 } from "@mui/material";
@@ -32,6 +32,7 @@ import {
   type KotCounter, type KotPrinter, type KotPrinterInput,
 } from "@pages/MenuItemScreen/kotApi";
 import KotSlipPreview from "@pages/restaurant/kot/KotSlipPreview";
+import SidePanel from "@components/SidePanel";
 
 const redTint = "#ca0022";
 const headingText = "#1d2533";
@@ -198,7 +199,7 @@ function PrinterDialog({ open, initial, draft, onClose, onSave, saving, apiError
   };
 
   return (
-    <Dialog open={open} onClose={closeFromControlsOnly(onClose)} maxWidth="xs" fullWidth PaperProps={{ sx: { borderRadius: 1.5 } }}>
+    <SidePanel open={open} onClose={closeFromControlsOnly(onClose)} maxWidth="xs" fullWidth PaperProps={{ sx: { borderRadius: 1.5 } }}>
       <Box sx={{ display: "flex", alignItems: "center", px: 3, py: 2, borderBottom: "1px solid", borderColor: "divider" }}>
         <Typography sx={{ fontWeight: 800, fontSize: 16, flex: 1 }}>{initial ? "Edit printer" : "Add printer"}</Typography>
         <IconButton size="small" onClick={onClose} disabled={saving}><CloseIcon fontSize="small" /></IconButton>
@@ -291,7 +292,7 @@ function PrinterDialog({ open, initial, draft, onClose, onSave, saving, apiError
           {initial ? "Save printer" : "Add printer"}
         </Button>
       </DialogActions>
-    </Dialog>
+    </SidePanel>
   );
 }
 
@@ -325,7 +326,7 @@ function DetectPrintersDialog({ open, existing, onClose, onPick }: {
   const added = new Set(existing.map(discoveredKey));
 
   return (
-    <Dialog open={open} onClose={closeFromControlsOnly(onClose)} maxWidth="sm" fullWidth PaperProps={{ sx: { borderRadius: 1.5 } }}>
+    <SidePanel open={open} onClose={closeFromControlsOnly(onClose)} maxWidth="sm" fullWidth PaperProps={{ sx: { borderRadius: 1.5 } }}>
       <Box sx={{ display: "flex", alignItems: "center", px: 3, py: 2, borderBottom: "1px solid", borderColor: "divider" }}>
         <Box sx={{ flex: 1 }}>
           <Typography sx={{ fontWeight: 800, fontSize: 16 }}>Detect printers</Typography>
@@ -377,7 +378,7 @@ function DetectPrintersDialog({ open, existing, onClose, onPick }: {
         <Button onClick={scan} disabled={state.status === "scanning"} sx={{ textTransform: "none", fontWeight: 700, color: headingText }}>Scan again</Button>
         <Button onClick={onClose} sx={{ textTransform: "none", fontWeight: 600, color: "text.secondary" }}>Close</Button>
       </DialogActions>
-    </Dialog>
+    </SidePanel>
   );
 }
 

@@ -1,5 +1,5 @@
 import {
-  Dialog,
+  
   Box,
   Typography,
   IconButton
@@ -14,6 +14,7 @@ import KeyboardReturnIcon from "@mui/icons-material/KeyboardReturn";
 import InventoryOutlinedIcon from "@mui/icons-material/InventoryOutlined";
 import { useStockHistory, type StockHistoryItem } from "./useInventoryapi";
 import DataTable, { type ColumnDef } from "@utils/DataTable";
+import SidePanel from "@components/SidePanel";
 
 const PAGE_SIZE = 30;
 const MONTH_NAMES = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
@@ -188,7 +189,7 @@ export default function StockHistoryModal({ open, onClose, item }: any) {
   }, []);
 
   return (
-    <Dialog open={open} onClose={onClose} maxWidth="lg" fullWidth>
+    <SidePanel open={open} onClose={onClose} maxWidth="lg" fullWidth>
       <Box sx={{ borderRadius: 3, overflow: "hidden" }}>
         {/* HEADER */}
         <Box
@@ -329,7 +330,7 @@ export default function StockHistoryModal({ open, onClose, item }: any) {
             rowKey={rowKey}
             isLoading={isLoading}
             emptyMessage={hasActiveFilters ? "No records match the selected dates" : "No stock movements yet"}
-            maxHeight={400}
+            maxHeight="calc(100vh - 215px)"
             hasNextPage={hasNextPage}
             isFetchingNextPage={isFetchingNextPage}
             loadMoreRef={sentinelRef}
@@ -343,6 +344,6 @@ export default function StockHistoryModal({ open, onClose, item }: any) {
           )}
         </Box>
       </Box>
-    </Dialog>
+    </SidePanel>
   );
 }

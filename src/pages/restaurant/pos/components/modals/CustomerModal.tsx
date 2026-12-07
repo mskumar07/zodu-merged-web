@@ -1,10 +1,11 @@
 import React, { useState } from "react";
 import {
-  Dialog, DialogTitle, DialogContent, DialogActions,
+  DialogTitle, DialogContent, DialogActions,
   Button, TextField, Box, Typography,
 } from "@mui/material";
 import PersonAddIcon from "@mui/icons-material/PersonAdd";
 import { useBlockWhenReadOnly } from "@hooks/useSubscriptionGuard";
+import SidePanel from "@components/SidePanel";
 
 export interface CustomerFormData {
   name: string;
@@ -55,7 +56,7 @@ const CustomerModal: React.FC<Props> = ({ open, onSave, onClose }) => {
     };
 
   return (
-    <Dialog
+    <SidePanel
       open={open}
       onClose={handleClose}
       maxWidth="xs"
@@ -157,7 +158,7 @@ const CustomerModal: React.FC<Props> = ({ open, onSave, onClose }) => {
           Save Customer
         </Button>
       </DialogActions>
-    </Dialog>
+    </SidePanel>
   );
 };
 

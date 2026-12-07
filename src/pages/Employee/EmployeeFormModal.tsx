@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState, useCallback } from "react";
 import { closeFromControlsOnly } from "@utils/dialog";
 import {
-  Box, Button, CircularProgress, Dialog, DialogActions,
+  Box, Button, CircularProgress, DialogActions,
   DialogContent, DialogTitle, Divider, Grid, IconButton, InputAdornment,
   ListSubheader, MenuItem, Select, TextField, Typography,
 } from "@mui/material";
@@ -30,6 +30,7 @@ import LoginDetailsSection, {
   EMPTY_LOGIN, buildLoginPayload, validateLogin, type LoginErrors, type LoginFormState,
 } from "./LoginDetailsSection";
 import { useBlockWhenReadOnly } from "@hooks/useSubscriptionGuard";
+import SidePanel from "@components/SidePanel";
 
 // ─── Theme ───────────────────────────────────────────────────
 const theme = createTheme({
@@ -53,7 +54,7 @@ const theme = createTheme({
 // ─── Input styles ─────────────────────────────────────────────
 const inputSx = {
   "& .MuiOutlinedInput-root": {
-    bgcolor: "#F8FAFC", fontSize: 13, borderRadius: "8px",
+    bgcolor: "#fff", fontSize: 13, borderRadius: "8px",
     "& .MuiInputBase-input": { padding: "8px 12px" },
     "& .MuiInputBase-input.MuiSelect-select": { padding: "8px 12px" },
     "& fieldset": { borderColor: "#E2E8F0" },
@@ -64,7 +65,7 @@ const inputSx = {
 };
 
 const selectSx = {
-  bgcolor: "#F8FAFC", fontSize: 13, borderRadius: "8px",
+  bgcolor: "#fff", fontSize: 13, borderRadius: "8px",
   "& .MuiOutlinedInput-notchedOutline": { borderColor: "#E2E8F0" },
   "&:hover .MuiOutlinedInput-notchedOutline": { borderColor: "#E11D48" },
   "&.Mui-focused .MuiOutlinedInput-notchedOutline": { borderColor: "#E11D48", borderWidth: 2 },
@@ -547,7 +548,7 @@ export default function EmployeeFormModal({ open, onClose, mode, employeeId, pas
 
   return (
     <ThemeProvider theme={theme}>
-      <Dialog open={open} onClose={closeFromControlsOnly(onClose)} maxWidth="md" fullWidth>
+      <SidePanel open={open} onClose={closeFromControlsOnly(onClose)} maxWidth="md" fullWidth>
 
         {/* ── Header ── */}
         <DialogTitle sx={{ px: 3, py: 2, borderBottom: "1px solid #F1F5F9",
@@ -983,7 +984,7 @@ export default function EmployeeFormModal({ open, onClose, mode, employeeId, pas
         </DialogContent>
 
         {/* ── Footer ── */}
-        <DialogActions sx={{ px: 3, py: 2, bgcolor: "#F8FAFC", borderTop: "1px solid #F1F5F9", gap: 1.5 }}>
+        <DialogActions sx={{ px: 3, py: 1, bgcolor: "#fff", borderTop: "1px solid #F1F5F9", gap: 1.5 }}>
           <Typography sx={{ fontSize: 11.5, color: "#9CA3AF", flex: 1 }}>
             Fields marked with <Box component="span" sx={{ color: "#E11D48", fontWeight: 700 }}>*</Box> are mandatory
           </Typography>
@@ -999,7 +1000,7 @@ export default function EmployeeFormModal({ open, onClose, mode, employeeId, pas
             }
           </Button>
         </DialogActions>
-      </Dialog>
+      </SidePanel>
 
       <SuccessToast
         message={toastMsg}

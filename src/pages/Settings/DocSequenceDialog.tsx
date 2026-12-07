@@ -16,7 +16,7 @@ import {
   Box,
   Button,
   CircularProgress,
-  Dialog,
+  
   DialogActions,
   DialogContent,
   DialogTitle,
@@ -35,6 +35,7 @@ import {
   type DocType,
 } from "./useDocSequenceApi";
 import { useBlockWhenReadOnly } from "@hooks/useSubscriptionGuard";
+import SidePanel from "@components/SidePanel";
 
 // Only the three POS counters are adjustable from this screen. The service
 // keeps others (PUR, EXP, CUS) that belong to their own modules.
@@ -114,7 +115,7 @@ export default function DocSequenceDialog({ open, onClose, onSaved }: Props) {
   };
 
   return (
-    <Dialog open={open} onClose={() => !isPending && onClose()} maxWidth="xs" fullWidth>
+    <SidePanel open={open} onClose={() => !isPending && onClose()} maxWidth="xs" fullWidth>
       <DialogTitle sx={{ fontSize: 16, fontWeight: 700, color: headingText, pb: 1 }}>
         Correct Document Sequence
       </DialogTitle>
@@ -234,7 +235,7 @@ export default function DocSequenceDialog({ open, onClose, onSaved }: Props) {
           {isPending ? "Updating…" : confirming ? "Confirm update" : "Update"}
         </Button>
       </DialogActions>
-    </Dialog>
+    </SidePanel>
   );
 }
 

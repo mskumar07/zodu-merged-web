@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import {
-  Dialog,
+  
   DialogTitle,
   DialogContent,
   DialogActions,
@@ -35,6 +35,7 @@ import {
   type AdjustStockResponse,
 } from './useInventoryapi';
 import { useBlockWhenReadOnly } from "@hooks/useSubscriptionGuard";
+import SidePanel from "@components/SidePanel";
 
 const theme = createTheme({
   palette: {
@@ -169,7 +170,7 @@ const AdjustStockModal: React.FC<AdjustStockModalProps> = ({
   // ─────────────────────────────────────────────────────────
   return (
     <ThemeProvider theme={theme}>
-      <Dialog
+      <SidePanel
         open={open}
         onClose={isPending ? undefined : onClose}
         maxWidth="md"
@@ -295,7 +296,7 @@ const AdjustStockModal: React.FC<AdjustStockModalProps> = ({
                   disabled
                   sx={{
                     '& .MuiOutlinedInput-root': {
-                      bgcolor: '#f1f5f9',
+                      bgcolor: "#fff",
                       borderRadius: '5px',
                       minHeight: 40,
                       '& .MuiOutlinedInput-notchedOutline': { borderColor: '#dbe3ef' },
@@ -561,7 +562,7 @@ const AdjustStockModal: React.FC<AdjustStockModalProps> = ({
             {isPending ? 'Saving…' : 'Save Adjustment'}
           </Button>
         </DialogActions>
-      </Dialog>
+      </SidePanel>
 
       <SuccessToast message={successMsg} onClose={() => setSuccessMsg("")} />
     </ThemeProvider>

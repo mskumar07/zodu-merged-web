@@ -1,6 +1,6 @@
 // // import { useState, useEffect } from "react";
 // // import {
-// //   Dialog, DialogTitle, DialogContent, DialogActions,
+// //   DialogTitle, DialogContent, DialogActions,
 // //   Box, Typography, TextField, Button, IconButton, InputAdornment, Select, MenuItem,
 // // } from "@mui/material";
 // // import CloseIcon from "@mui/icons-material/Close";
@@ -279,7 +279,7 @@
 // // }
 // import { useState, useEffect } from "react";
 // import {
-//   Dialog, DialogTitle, DialogContent, DialogActions,
+//   DialogTitle, DialogContent, DialogActions,
 //   Box, Typography, TextField, Button, IconButton, InputAdornment,
 // } from "@mui/material";
 // import CloseIcon from "@mui/icons-material/Close";
@@ -555,13 +555,14 @@
 // }
 import { useState, useEffect } from "react";
 import {
-  Dialog, DialogTitle, DialogContent, DialogActions,
+  DialogTitle, DialogContent, DialogActions,
   Box, Typography, TextField, Button, IconButton, InputAdornment,
 } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
 import LocalOfferOutlinedIcon from "@mui/icons-material/LocalOfferOutlined";
 import AccountBalanceWalletOutlinedIcon from "@mui/icons-material/AccountBalanceWalletOutlined";
 import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutline";
+import SidePanel from "@components/SidePanel";
 
 interface Props {
   open: boolean;
@@ -666,7 +667,7 @@ export default function DiscountModal({
   };
 
   return (
-    <Dialog
+    <SidePanel
       open={open}
       onClose={onClose}
       maxWidth="sm"
@@ -915,6 +916,6 @@ export default function DiscountModal({
           Apply
         </Button>
       </DialogActions>
-    </Dialog>
+    </SidePanel>
   );
 }

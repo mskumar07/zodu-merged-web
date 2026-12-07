@@ -1,7 +1,7 @@
 import React from "react";
 import { closeFromControlsOnly } from "@utils/dialog";
 import {
-  Box, Dialog, DialogContent, DialogTitle,
+  Box, DialogContent, DialogTitle,
   Divider, IconButton, Typography,
 } from "@mui/material";
 import { createTheme, ThemeProvider } from "@mui/material/styles";
@@ -15,6 +15,7 @@ import FolderOutlinedIcon from "@mui/icons-material/FolderOutlined";
 import InsertDriveFileOutlinedIcon from "@mui/icons-material/InsertDriveFileOutlined";
 import { useEmployeeDetail } from "./useEmployeeApi";
 import LottieLoader from "@components/LottieLoader";
+import SidePanel from "@components/SidePanel";
 
 const theme = createTheme({
   palette: {
@@ -110,7 +111,7 @@ export default function EmployeeViewModal({ open, onClose, employeeId }: Props) 
 
   return (
     <ThemeProvider theme={theme}>
-      <Dialog open={open} onClose={closeFromControlsOnly(onClose)} maxWidth="md" fullWidth>
+      <SidePanel open={open} onClose={closeFromControlsOnly(onClose)} maxWidth="md" fullWidth>
 
         {/* Header */}
         <DialogTitle sx={{
@@ -309,7 +310,7 @@ export default function EmployeeViewModal({ open, onClose, employeeId }: Props) 
             </Box>
           )}
         </DialogContent>
-      </Dialog>
+      </SidePanel>
     </ThemeProvider>
   );
 }

@@ -2,7 +2,7 @@ import PaymentModeSelect from "../../components/Common/PaymentModeSelect";
 import { useState } from "react";
 import {
   Box, Typography, IconButton, Button, TextField, InputAdornment, CircularProgress,
-  Dialog, DialogContent,
+  DialogContent,
 } from "@mui/material";
 import {
   Close as CloseIcon,
@@ -16,6 +16,7 @@ import type { ExpenseRow } from "./useExpenseApi";
 import { closeFromControlsOnly } from "@utils/dialog";
 import { useBlockWhenReadOnly } from "@hooks/useSubscriptionGuard";
 import { localDateStr } from "@utils/localDate";
+import SidePanel from "@components/SidePanel";
 
 interface Props {
   expense: ExpenseRow | null;
@@ -84,7 +85,7 @@ export default function ExpensePaymentDialog({ expense, onClose, onSuccess }: Pr
   if (!expense) return null;
 
   return (
-    <Dialog open onClose={closeFromControlsOnly(onClose)} maxWidth="xs" fullWidth
+    <SidePanel open onClose={closeFromControlsOnly(onClose)} maxWidth="xs" fullWidth
       PaperProps={{ sx: { borderRadius: "16px", overflow: "hidden", border: "1px solid #E2E8F0", boxShadow: "0 25px 50px -12px rgba(0,0,0,0.25)", display: "flex", flexDirection: "column" } }}>
 
       {/* Header */}
@@ -175,7 +176,7 @@ export default function ExpensePaymentDialog({ expense, onClose, onSuccess }: Pr
       </DialogContent>
 
       {/* Footer */}
-      <Box sx={{ px: 3, py: 1.75, bgcolor: "#F8FAFC", borderTop: "1px solid #F1F5F9", display: "flex", gap: 1.5 }}>
+      <Box sx={{ px: 3, py: 1, bgcolor: "#fff", borderTop: "1px solid #F1F5F9", display: "flex", gap: 1.5 }}>
         <Button variant="outlined" onClick={onClose} disabled={markPayment.isPending}
           sx={{ flex: 1, py: 1, borderRadius: "12px", borderColor: "#E2E8F0", color: "#475569", bgcolor: "#fff", fontWeight: 700, fontSize: "0.875rem", "&:hover": { bgcolor: "#F8FAFC", borderColor: "#CBD5E1" } }}>
           Cancel
@@ -186,6 +187,6 @@ export default function ExpensePaymentDialog({ expense, onClose, onSuccess }: Pr
           {markPayment.isPending ? "Saving…" : "Save Payment"}
         </Button>
       </Box>
-    </Dialog>
+    </SidePanel>
   );
 }

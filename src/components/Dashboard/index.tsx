@@ -7,7 +7,6 @@ import { createTheme, ThemeProvider } from "@mui/material";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 import Skeleton from "@mui/material/Skeleton";
-import { Circle } from "@mui/icons-material";
 
 import PaymentsIcon              from "@mui/icons-material/Payments";
 import DescriptionIcon           from "@mui/icons-material/Description";
@@ -30,6 +29,7 @@ import {
 } from "./useDashboard";
 import { useTenantContext } from "@store/tenantContext";
 import InvoiceDetailsModal from "@pages/SalesHistory/Invoicedetaildialog";
+import StatusChip from "@components/Common/StatusChip";
 
 // ── Config — swap these out per session ───────────────────────
 
@@ -383,42 +383,19 @@ function normalizePaymentStatus(status: string): PurchaseLikePaymentStatus {
 function paymentStatusBadge(status: string) {
   const normalizedStatus = normalizePaymentStatus(status);
   const cfg = PURCHASE_PAYMENT_STATUS_STYLES[normalizedStatus];
-
-  return (
-    <Typography
-      variant="body2"
-      sx={{
-        display: "inline-flex",
-        alignItems: "center",
-        gap: 0.5,
-        color: cfg.color,
-        fontWeight: 600,
-        fontSize: 13,
-      }}
-    >
-      <Circle sx={{ fontSize: 8 }} />
-      {cfg.label}
-    </Typography>
-  );
+  const tone = normalizedStatus === "paid" ? "green" : normalizedStatus === "partial" ? "orange" : "red";
+  return <StatusChip label={cfg.label} tone={tone} dot sx={{ fontSize: 13 }} />;
 }
 
 function stockStatusBadge(status: string) {
-  const map: Record<string, { label: string; color: string; dot: string }> = {
-    in_stock: { label: "In Stock", color: "#16A34A", dot: "#22C55E" },
-    low_stock: { label: "Low Stock", color: "#D97706", dot: "#F59E0B" },
-    out_of_stock: { label: "Out of Stock", color: "#DC2626", dot: "#EF4444" },
+  const map: Record<string, { label: string; tone: "green" | "orange" | "red" }> = {
+    in_stock: { label: "In Stock", tone: "green" },
+    low_stock: { label: "Low Stock", tone: "orange" },
+    out_of_stock: { label: "Out of Stock", tone: "red" },
   };
   const key = status?.toLowerCase().trim().replace(/\s+/g, "_");
   const cfg = map[key] ?? map.in_stock;
-
-  return (
-    <Box sx={{ display: "flex", alignItems: "center", gap: 0.6, justifyContent: "center" }}>
-      <Box sx={{ width: 7, height: 7, borderRadius: "50%", bgcolor: cfg.dot }} />
-      <Typography variant="body2" fontWeight={600} sx={{ color: cfg.color }}>
-        {cfg.label}
-      </Typography>
-    </Box>
-  );
+  return <StatusChip label={cfg.label} tone={cfg.tone} dot sx={{ fontSize: 13 }} />;
 }
 
 // ── Column definitions ────────────────────────────────────────

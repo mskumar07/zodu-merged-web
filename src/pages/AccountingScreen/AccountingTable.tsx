@@ -9,18 +9,20 @@ import DataTable from "@utils/DataTable";
 import type { ColumnDef } from "@utils/DataTable";
 import type { AccountingEntry, TransactionType } from "./types";
 import { fmtAmount, fmtDate, fmtTime } from "./format";
+import { type ChipTone } from "@utils/softChip";
+import StatusChip from "@components/Common/StatusChip";
 
 // ─── Static config (module scope: nothing is re-created per render) ───────────
-const TYPE_STYLE: Record<TransactionType, { bg: string; color: string; border: string }> = {
-  "Sales":           { bg: "#DCFCE7", color: "#15803D", border: "#BBF7D0" },
-  "Payment":         { bg: "#DBEAFE", color: "#1D4ED8", border: "#BFDBFE" },
-  "Purchase":        { bg: "#FFE4E6", color: "#BE123C", border: "#FECDD3" },
-  "Expense":         { bg: "#FEF3C7", color: "#B45309", border: "#FDE68A" },
-  "Receipt":         { bg: "#E0F2FE", color: "#0369A1", border: "#BAE6FD" },
-  "Sales Return":    { bg: "#DCFCE7", color: "#15803D", border: "#BBF7D0" },
-  "Purchase Return": { bg: "#FFE4E6", color: "#BE123C", border: "#FECDD3" },
-  "Credit Note":     { bg: "#F3E8FF", color: "#7E22CE", border: "#E9D5FF" },
-  "Debit Note":      { bg: "#FFEDD5", color: "#C2410C", border: "#FED7AA" },
+const TYPE_TONE: Record<TransactionType, ChipTone> = {
+  "Sales":           "green",
+  "Payment":         "blue",
+  "Purchase":        "red",
+  "Expense":         "amber",
+  "Receipt":         "sky",
+  "Sales Return":    "green",
+  "Purchase Return": "red",
+  "Credit Note":     "purple",
+  "Debit Note":      "orange",
 };
 
 const BODY = "13px";
@@ -82,11 +84,8 @@ function AccountingTable({
       {
         key: "type", label: "Transaction Type", width: 150,
         render: (e) => {
-          const t = TYPE_STYLE[e.type];
           return (
-            <Box component="span" sx={{ display: "inline-block", px: 1.25, py: "2px", borderRadius: "6px", fontSize: 12.5, fontWeight: 500, whiteSpace: "nowrap", bgcolor: t.bg, color: t.color, border: `1px solid ${t.border}` }}>
-              {e.type}
-            </Box>
+            <StatusChip label={e.type} tone={TYPE_TONE[e.type]} />
           );
         },
       },

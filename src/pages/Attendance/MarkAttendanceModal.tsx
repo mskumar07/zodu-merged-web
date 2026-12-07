@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { closeFromControlsOnly } from "@utils/dialog";
 import {
-  Box, Button, CircularProgress, Dialog, DialogActions,
+  Box, Button, CircularProgress, DialogActions,
   DialogContent, DialogTitle, IconButton, Tooltip, TextField, Typography, Chip,
 } from "@mui/material";
 import { createTheme, ThemeProvider } from "@mui/material/styles";
@@ -21,6 +21,7 @@ import {
 import { useBlockWhenReadOnly } from "@hooks/useSubscriptionGuard";
 import InfiniteScrollStatus from "@components/Common/InfiniteScrollStatus";
 import { localDateStr } from "@utils/localDate";
+import SidePanel from "@components/SidePanel";
 
 // ─── Theme ───────────────────────────────────────────────────
 
@@ -42,7 +43,7 @@ const theme = createTheme({
 
 const inputSx = {
   "& .MuiOutlinedInput-root": {
-    bgcolor: "#F8FAFC", fontSize: 13, borderRadius: "8px",
+    bgcolor: "#fff", fontSize: 13, borderRadius: "8px",
     "& .MuiInputBase-input": { padding: "8px 10px" },
     "& fieldset": { borderColor: "#E2E8F0" },
     "&:hover fieldset": { borderColor: "#E11D48" },
@@ -173,7 +174,7 @@ export default function MarkAttendanceModal({
   const {
     data, isFetching, isLoading: isLoadingEmployees,
   } = useGetMarkAttendanceListQuery(
-    { zodu_id: zoduId, branch_id: branchId, attendance_date: date, page, limit: 10 },
+    { zodu_id: zoduId, branch_id: branchId, attendance_date: date, page, limit: 25 },
     { skip: !open || !zoduId || !branchId || !date }
   );
 
@@ -286,7 +287,7 @@ export default function MarkAttendanceModal({
 
   return (
     <ThemeProvider theme={theme}>
-      <Dialog open={open} onClose={closeFromControlsOnly(onClose)} maxWidth="md" fullWidth>
+      <SidePanel open={open} onClose={closeFromControlsOnly(onClose)} maxWidth="md" fullWidth>
         {/* ── Header ── */}
         <DialogTitle sx={{
           px: 3, py: 2, borderBottom: "1px solid #F1F5F9",
@@ -310,7 +311,7 @@ export default function MarkAttendanceModal({
         </DialogTitle>
 
         {/* ── Content ── */}
-        <DialogContent sx={{ px: 3, py: 3, bgcolor: "#fff", maxHeight: "72vh", overflowY: "auto" }}>
+        <DialogContent sx={{ px: 3, py: 2, bgcolor: "#fff", display: "flex", flexDirection: "column", overflow: "hidden", "& > *": { flexShrink: 0 } }}>
           {/* Select date */}
           <Box sx={{ mb: 2, maxWidth: 260 }}>
             <Typography sx={{ fontSize: 12, fontWeight: 700, color: "#374151", mb: 0.5 }}>Select Date</Typography>
@@ -337,8 +338,8 @@ export default function MarkAttendanceModal({
           <BulkStatusBar onSelect={handleMarkAll} />
 
           {/* Employee table */}
-          <Box sx={{ border: "1px solid #F1F5F9", borderRadius: 2, overflow: "hidden" }}>
-            <Box ref={listContainerRef} sx={{ maxHeight: 360, overflowY: "auto" }}>
+          <Box sx={{ border: "1px solid #F1F5F9", borderRadius: 2, overflow: "hidden", flex: "1 1 0", minHeight: 240, flexShrink: "1 !important", display: "flex", flexDirection: "column" }}>
+            <Box ref={listContainerRef} sx={{ flex: 1, minHeight: 0, overflowY: "auto" }}>
               <Box component="table" sx={{ width: "100%", borderCollapse: "collapse" }}>
                 <Box component="thead" sx={{ position: "sticky", top: 0, zIndex: 1 }}>
                   <Box component="tr">
@@ -430,7 +431,7 @@ export default function MarkAttendanceModal({
         </DialogContent>
 
         {/* ── Footer ── */}
-        <DialogActions sx={{ px: 3, py: 2, bgcolor: "#F8FAFC", borderTop: "1px solid #F1F5F9", gap: 1.5 }}>
+        <DialogActions sx={{ px: 3, py: 1, bgcolor: "#fff", borderTop: "1px solid #F1F5F9", gap: 1.5 }}>
           <Typography sx={{ fontSize: 11.5, color: "#9CA3AF", flex: 1 }}>
             Note: This will update attendance for all employees for the selected date.
           </Typography>
@@ -443,7 +444,7 @@ export default function MarkAttendanceModal({
             {isSaving ? <CircularProgress size={16} sx={{ color: "#fff" }} /> : "Save Attendance"}
           </Button>
         </DialogActions>
-      </Dialog>
+      </SidePanel>
     </ThemeProvider>
   );
 }

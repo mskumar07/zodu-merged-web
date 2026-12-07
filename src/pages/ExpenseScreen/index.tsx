@@ -5,7 +5,6 @@ import {
   FormControl, Select, MenuItem, Skeleton, Stack,
   Dialog, DialogTitle, DialogContent, DialogActions,
   Tabs, Tab, } from "@mui/material";
-import { Circle } from "@mui/icons-material";
 import { createTheme, ThemeProvider } from "@mui/material/styles";
 import AddIcon           from "@mui/icons-material/Add";
 import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline";
@@ -23,6 +22,7 @@ import { closeFromControlsOnly } from "@utils/dialog";
 import { useSubscriptionGuard } from "@hooks/useSubscriptionGuard";
 import TableActionButton from "@components/Common/TableActionButton";
 import { DateRangeChip } from "@components/Reports/utils/DateRangeChip";
+import StatusChip from "@components/Common/StatusChip";
 
 const theme = createTheme({
   palette: {
@@ -66,17 +66,11 @@ function StatsSkeleton() {
   );
 }
 
+const PAY_TONE = { paid: "green", partial: "orange", pending: "red" } as const;
+
 function StatusBadge({ status }: { status: ExpenseStatus }) {
   const st = STATUS_STYLES[status] ?? STATUS_STYLES.pending;
-  return (
-    <Typography
-      variant="body2"
-      sx={{ display: "inline-flex", alignItems: "center", gap: 0.5, color: st.color, fontWeight: 600, fontSize: 13 }}
-    >
-      <Circle sx={{ fontSize: 8 }} />
-      {st.label}
-    </Typography>
-  );
+  return <StatusChip label={st.label} tone={PAY_TONE[status] ?? "red"} dot sx={{ fontSize: 13 }} />;
 }
 
 

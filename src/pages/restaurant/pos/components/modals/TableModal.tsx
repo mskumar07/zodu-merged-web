@@ -1,9 +1,10 @@
 import React, { useState } from "react";
 import {
-  Dialog, DialogTitle, DialogContent, Box, Typography,
+  DialogTitle, DialogContent, Box, Typography,
 } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
 import TableBarIcon from "@mui/icons-material/TableBar";
+import SidePanel from "@components/SidePanel";
 
 interface Props {
   open: boolean;
@@ -39,7 +40,7 @@ const TableModal: React.FC<Props> = ({
   };
 
   return (
-    <Dialog
+    <SidePanel
       open={open}
       onClose={onClose}
       maxWidth="sm"
@@ -117,7 +118,7 @@ const TableModal: React.FC<Props> = ({
           })}
         </Box>
       </DialogContent>
-    </Dialog>
+    </SidePanel>
   );
 };
 
