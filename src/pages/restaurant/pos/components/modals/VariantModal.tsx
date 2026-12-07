@@ -1,10 +1,11 @@
 import React, { useState, useEffect } from "react";
 import {
-  Dialog, DialogTitle, DialogContent, DialogActions,
+  DialogTitle, DialogContent, DialogActions,
   Button, Box, Typography,
 } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
 import type { RestaurantMenuItem, RestaurantVariant } from "../../api/restaurantPosApi";
+import SidePanel from "@components/SidePanel";
 
 interface Props {
   open: boolean;
@@ -34,7 +35,7 @@ const VariantModal: React.FC<Props> = ({ open, product, onSelect, onClose }) => 
   };
 
   return (
-    <Dialog
+    <SidePanel
       open={open}
       onClose={onClose}
       maxWidth="xs"
@@ -133,7 +134,7 @@ const VariantModal: React.FC<Props> = ({ open, product, onSelect, onClose }) => 
           Add to Order
         </Button>
       </DialogActions>
-    </Dialog>
+    </SidePanel>
   );
 };
 

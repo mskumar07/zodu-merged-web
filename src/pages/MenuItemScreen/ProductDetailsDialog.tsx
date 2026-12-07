@@ -1,6 +1,6 @@
 import { useState } from "react";
 import {
-  Dialog,
+  
   DialogContent,
   Box,
   Typography,
@@ -23,6 +23,7 @@ import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import ContentCopyIcon from "@mui/icons-material/ContentCopy";
 import { useMenuItemDetail } from "./useMenuItemApi";
 import { closeFromControlsOnly } from "@utils/dialog";
+import SidePanel from "@components/SidePanel";
 
 interface Props {
   open: boolean;
@@ -125,11 +126,11 @@ export default function ProductDetailsDialog({ open, itemUuid, onClose, onEdit, 
 
   if (isLoading || !item) {
     return (
-      <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth>
+      <SidePanel open={open} onClose={onClose} maxWidth="sm" fullWidth>
         <DialogContent sx={{ display: "flex", justifyContent: "center", alignItems: "center", p: 5 }}>
           {open && <CircularProgress />}
         </DialogContent>
-      </Dialog>
+      </SidePanel>
     );
   }
 
@@ -140,7 +141,7 @@ export default function ProductDetailsDialog({ open, itemUuid, onClose, onEdit, 
   const initials = (item.item_name || "?").slice(0, 2).toUpperCase();
 
   return (
-    <Dialog
+    <SidePanel
       open={open}
       onClose={closeFromControlsOnly(onClose)}
       maxWidth="sm"
@@ -333,6 +334,6 @@ export default function ProductDetailsDialog({ open, itemUuid, onClose, onEdit, 
           Edit Item
         </Button>
       </Box>
-    </Dialog>
+    </SidePanel>
   );
 }

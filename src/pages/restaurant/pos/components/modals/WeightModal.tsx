@@ -1,11 +1,12 @@
 import React, { useState, useEffect } from "react";
 import {
-  Dialog, DialogTitle, DialogContent, DialogActions,
+  DialogTitle, DialogContent, DialogActions,
   Button, Box, Typography, TextField, InputAdornment,
 } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
 import type { RestaurantMenuItem } from "../../api/restaurantPosApi";
 import { getItemPrice } from "../../api/restaurantPosApi";
+import SidePanel from "@components/SidePanel";
 
 const QUICK_WEIGHTS = [0.25, 0.5, 0.75, 1];
 
@@ -40,7 +41,7 @@ const WeightModal: React.FC<Props> = ({ open, product, initialQty, onConfirm, on
   };
 
   return (
-    <Dialog
+    <SidePanel
       open={open}
       onClose={onClose}
       maxWidth="xs"
@@ -146,7 +147,7 @@ const WeightModal: React.FC<Props> = ({ open, product, initialQty, onConfirm, on
           {isExisting ? "Update Weight" : "Add to Order"}
         </Button>
       </DialogActions>
-    </Dialog>
+    </SidePanel>
   );
 };
 

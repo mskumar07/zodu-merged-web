@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import {
-  Dialog,
+  
   DialogTitle,
   DialogContent,
   DialogActions,
@@ -10,6 +10,7 @@ import {
 } from "@mui/material";
 import VariationList from "./VariationList";
 import type { Variation } from "./VariationList";
+import SidePanel from "@components/SidePanel";
 
 
 
@@ -83,7 +84,7 @@ const VariantModal: React.FC<VariantModalProps> = ({
      
   
   return (
-    <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth>
+    <SidePanel open={open} onClose={onClose} maxWidth="sm" fullWidth>
       <DialogTitle>Select Variant for {productName}</DialogTitle>
       <VariationList variants={variant} quantities={quantities}
             setQuantities={setQuantities} /> {/* onSelect prop removed as it's handled by "Add" button */}
@@ -106,7 +107,7 @@ const VariantModal: React.FC<VariantModalProps> = ({
        
         <Button onClick={onClose}>Cancel</Button>
       </DialogActions>
-    </Dialog>
+    </SidePanel>
   );
 };
 

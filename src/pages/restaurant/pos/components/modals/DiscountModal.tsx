@@ -1,10 +1,11 @@
 import React, { useState, useEffect } from "react";
 import {
-  Dialog, DialogTitle, DialogContent, DialogActions,
+  DialogTitle, DialogContent, DialogActions,
   Button, Box, Typography, TextField, InputAdornment,
 } from "@mui/material";
 import PercentIcon from "@mui/icons-material/Percent";
 import CurrencyRupeeIcon from "@mui/icons-material/CurrencyRupee";
+import SidePanel from "@components/SidePanel";
 
 interface Props {
   open: boolean;
@@ -43,7 +44,7 @@ const DiscountModal: React.FC<Props> = ({
   ];
 
   return (
-    <Dialog
+    <SidePanel
       open={open}
       onClose={onClose}
       maxWidth="xs"
@@ -141,7 +142,7 @@ const DiscountModal: React.FC<Props> = ({
           Apply
         </Button>
       </DialogActions>
-    </Dialog>
+    </SidePanel>
   );
 };
 

@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { closeFromControlsOnly } from "@utils/dialog";
 import {
-  Dialog, DialogTitle, DialogContent, DialogActions,
+  DialogTitle, DialogContent, DialogActions,
   Box, Button, Typography, IconButton, Divider, Chip,
   Select, MenuItem, FormControl, Avatar, Tooltip,
   CircularProgress,
@@ -29,6 +29,8 @@ import { ZoduId, BranchId, UserProfile } from "@store/slices/userSlice";
 import { useUpdateTaskStatusMutation, useUploadChecklistAttachmentsMutation, useDeleteChecklistAttachmentMutation } from "./checklistNewApi";
 // ITEM-WISE (disabled): useUploadItemFileMutation, useDeleteChecklistItemMutation, useDeleteItemFileMutation, type TaskStatusItemPayload
 import ReadOnlyClickGuard from "@components/SubscriptionGuard/ReadOnlyClickGuard";
+import SidePanel from "@components/SidePanel";
+import BaseStatusChip from "@components/Common/StatusChip";
 
 // ─── Theme ──────────────────────────────────────────────────────────────────────
 
@@ -632,7 +634,7 @@ export default function UpdateTaskStatusModal({ open, onClose, task, loggedEmplo
 
   return (
     <ThemeProvider theme={theme}>
-      <Dialog
+      <SidePanel
         open={open}
         onClose={closeFromControlsOnly(onClose)}
         maxWidth="md"
@@ -711,17 +713,7 @@ export default function UpdateTaskStatusModal({ open, onClose, task, loggedEmplo
                   </Box>
                 </Box>
                 <Box><FieldLabel>Status</FieldLabel>
-                  <Chip label={task.status} size="small"
-                    sx={{
-                      bgcolor: "transparent",
-                      color: "#1D4ED8",
-                      fontWeight: 600,
-                      fontSize: 13,
-                      height: 20,
-                      borderRadius: 1.5,
-                      "& .MuiChip-label": { pl: 0, pr: 0 },
-                    }}
-                  />
+                  <BaseStatusChip label={task.status} tone={({ "Completed": "green", "In Progress": "blue", "Pending": "amber", "Cancelled": "red", "Not Started": "red" } as Record<string, "green" | "blue" | "amber" | "red">)[task.status] ?? "red"} dot />
                 </Box>
               </Box>
               <Box sx={{ display: "flex", flexDirection: "column", gap: 1 }}>
@@ -974,7 +966,7 @@ export default function UpdateTaskStatusModal({ open, onClose, task, loggedEmplo
             </ReadOnlyClickGuard>
           </Box>
         </DialogActions>
-      </Dialog>
+      </SidePanel>
     </ThemeProvider>
   );
 }

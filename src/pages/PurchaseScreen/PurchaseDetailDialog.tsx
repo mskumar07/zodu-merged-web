@@ -1,5 +1,5 @@
 import {
-  Dialog,
+  
   DialogTitle,
   DialogContent,
   DialogActions,
@@ -23,6 +23,8 @@ import AddNewPurchaseDialog from "./Addnewpuechasedialog";
 import { useModulePermission } from "@hooks/useModulePermission";
 import { closeFromControlsOnly } from "@utils/dialog";
 import AttachmentList, { parseAttachments } from "@components/Common/AttachmentList";
+import SidePanel from "@components/SidePanel";
+import StatusChip from "@components/Common/StatusChip";
 
 const INR = (v: number | string) =>
   new Intl.NumberFormat("en-IN", {
@@ -413,7 +415,7 @@ export default function PurchaseDetailDialog({ purchaseId, onClose }: Props) {
   console.log("myPurchase",data)
 
   return (
-    <Dialog
+    <SidePanel
       open={!!purchaseId}
       onClose={closeFromControlsOnly(onClose)}
       maxWidth="lg"
@@ -452,19 +454,7 @@ export default function PurchaseDetailDialog({ purchaseId, onClose }: Props) {
                 {data.purchase_date_formatted}
               </Typography>
               {st && (
-                <Chip
-                  label={st.label}
-                  size="small"
-                  sx={{
-                    fontSize: 10,
-                    fontWeight: 700,
-                    height: 20,
-                    color: st.color,
-                    bgcolor: st.bgcolor,
-                    border: `1px solid ${st.border}`,
-                    borderRadius: "999px",
-                  }}
-                />
+                <StatusChip label={st.label} tone={st.label === "PAID" ? "green" : st.label === "PARTIAL" ? "orange" : "red"} dot uppercase />
               )}
               {!!data.returns?.length && (
                 <Chip
@@ -580,6 +570,6 @@ export default function PurchaseDetailDialog({ purchaseId, onClose }: Props) {
         }}
         editPurchaseId={editPurchaseId}
       />
-    </Dialog>
+    </SidePanel>
   );
 }

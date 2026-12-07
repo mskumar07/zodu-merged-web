@@ -1,6 +1,6 @@
 // import React, { useEffect, useState } from "react";
 // import {
-//   Dialog,
+//   
 //   DialogTitle,
 //   DialogContent,
 //   DialogActions,
@@ -249,7 +249,7 @@
 
 //   const inputSx = {
 //     "& .MuiOutlinedInput-root": {
-//       bgcolor: "#F8FAFC",
+//       bgcolor: "#fff",
 //       fontSize: 13,
 //       borderRadius: "8px",
 //       "& .MuiInputBase-input": {
@@ -496,7 +496,7 @@
 //                             },
 //                           },
 //                         }}
-//                         sx={{ bgcolor: "#F8FAFC", fontSize: 13, borderRadius: "8px" }}
+//                         sx={{ bgcolor: "#fff", fontSize: 13, borderRadius: "8px" }}
 //                       >
 //                         <ListSubheader sx={{ bgcolor: "#fff", py: 1, px: 1, borderBottom: "1px solid #F1F5F9" }} onKeyDown={(e) => e.stopPropagation()}>
 //                           <TextField
@@ -516,7 +516,7 @@
 //                             }}
 //                             sx={{
 //                               "& .MuiOutlinedInput-root": {
-//                                 bgcolor: "#F8FAFC",
+//                                 bgcolor: "#fff",
 //                                 fontSize: 12.5,
 //                                 borderRadius: 1.5,
 //                               },
@@ -553,8 +553,8 @@
 //           <DialogActions
 //             sx={{
 //               px: 3,
-//               py: 2,
-//               bgcolor: "#F8FAFC",
+//               py: 1,
+//               bgcolor: "#fff",
 //               borderTop: "1px solid #F1F5F9",
 //               gap: 1.5,
 //             }}
@@ -598,7 +598,7 @@
 
 import React, { useEffect, useState } from "react";
 import {
-  Dialog,
+  
   DialogTitle,
   DialogContent,
   DialogActions,
@@ -625,6 +625,7 @@ import SuccessToast from "@components/Common/SuccessToast";
 import { getTenantContext } from "@store/tenantContext";
 import { closeFromControlsOnly } from "@utils/dialog";
 import { useBlockWhenReadOnly } from "@hooks/useSubscriptionGuard";
+import SidePanel from "@components/SidePanel";
 
 const theme = createTheme({
   palette: {
@@ -861,7 +862,7 @@ const AddVendorModal: React.FC<AddVendorModalProps> = ({ open, onClose, onSave, 
 
   const inputSx = {
     "& .MuiOutlinedInput-root": {
-      bgcolor: "#F8FAFC",
+      bgcolor: "#fff",
       fontSize: 13,
       borderRadius: "8px",
       "& .MuiInputBase-input": {
@@ -893,7 +894,7 @@ const AddVendorModal: React.FC<AddVendorModalProps> = ({ open, onClose, onSave, 
 
   return (
     <ThemeProvider theme={theme}>
-      <Dialog
+      <SidePanel
         open={open}
         onClose={closeFromControlsOnly(handleCancel)}
         maxWidth="sm"
@@ -931,7 +932,7 @@ const AddVendorModal: React.FC<AddVendorModalProps> = ({ open, onClose, onSave, 
           </IconButton>
         </DialogTitle>
 
-        <form onSubmit={handleSubmit}>
+        <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", flex: 1, minHeight: 0 }}>
           <DialogContent sx={{ px: 3, py: 3, bgcolor: "#fff" }}>
             <Box sx={{ display: "flex", flexDirection: "column", gap: 2.5 }}>
               <Box>
@@ -1049,7 +1050,7 @@ const AddVendorModal: React.FC<AddVendorModalProps> = ({ open, onClose, onSave, 
                             },
                           },
                         }}
-                        sx={{ bgcolor: "#F8FAFC", fontSize: 13, borderRadius: "8px" }}
+                        sx={{ bgcolor: "#fff", fontSize: 13, borderRadius: "8px" }}
                       >
                         <ListSubheader sx={{ bgcolor: "#fff", py: 1, px: 1, borderBottom: "1px solid #F1F5F9" }} onKeyDown={(e) => e.stopPropagation()}>
                           <TextField
@@ -1069,7 +1070,7 @@ const AddVendorModal: React.FC<AddVendorModalProps> = ({ open, onClose, onSave, 
                             }}
                             sx={{
                               "& .MuiOutlinedInput-root": {
-                                bgcolor: "#F8FAFC",
+                                bgcolor: "#fff",
                                 fontSize: 12.5,
                                 borderRadius: 1.5,
                               },
@@ -1106,8 +1107,8 @@ const AddVendorModal: React.FC<AddVendorModalProps> = ({ open, onClose, onSave, 
           <DialogActions
             sx={{
               px: 3,
-              py: 2,
-              bgcolor: "#F8FAFC",
+              py: 1,
+              bgcolor: "#fff",
               borderTop: "1px solid #F1F5F9",
               gap: 1.5,
             }}
@@ -1139,7 +1140,7 @@ const AddVendorModal: React.FC<AddVendorModalProps> = ({ open, onClose, onSave, 
             </Button>
           </DialogActions>
         </form>
-      </Dialog>
+      </SidePanel>
 
       <SuccessToast message={successMsg} onClose={() => setSuccessMsg("")} />
       <SuccessToast message={saveError} severity="error" onClose={() => setSaveError("")} />

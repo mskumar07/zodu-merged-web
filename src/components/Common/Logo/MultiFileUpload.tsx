@@ -3,7 +3,7 @@ import {
   IconButton,
   Typography,
   Paper,
-  Dialog,
+  
   Button,
   CircularProgress,
 } from "@mui/material";
@@ -18,6 +18,7 @@ import { useState, useEffect } from "react";
 import axiosInstance from "@store/services/axiosInstance";
 import { apiConfig } from "@config/api";
 import { toast } from "react-toastify";
+import SidePanel from "@components/SidePanel";
 
 interface AttachmentFile {
   id: string;
@@ -250,7 +251,7 @@ const MultiFileUpload: React.FC<MultiFileUploadProps> = ({
     const isPdf = isFilePdf(previewFile.filename);
 
     return (
-      <Dialog
+      <SidePanel
         open={!!previewFile}
         onClose={() => setPreviewFile(null)}
         maxWidth="md"
@@ -452,7 +453,7 @@ const MultiFileUpload: React.FC<MultiFileUploadProps> = ({
             </Box>
           )}
         </Box>
-      </Dialog>
+      </SidePanel>
     );
   };
 

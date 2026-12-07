@@ -11,7 +11,7 @@
 
 import React, { useEffect, useState } from 'react';
 import {
-  Dialog, DialogTitle, DialogContent, DialogActions,
+  DialogTitle, DialogContent, DialogActions,
   Box, Typography, TextField, Button, IconButton, CircularProgress,
   ToggleButtonGroup, ToggleButton,
 } from '@mui/material';
@@ -27,6 +27,7 @@ import {
 import SuccessToast from '@components/Common/SuccessToast';
 import { closeFromControlsOnly } from "@utils/dialog";
 import { useBlockWhenReadOnly } from "@hooks/useSubscriptionGuard";
+import SidePanel from "@components/SidePanel";
 
 // ── Props ─────────────────────────────────────────────────────
 
@@ -194,7 +195,7 @@ const AddCategoryDialog: React.FC<AddCategoryDialogProps> = ({
 
   return (
     <>
-      <Dialog
+      <SidePanel
         open={open}
         onClose={closeFromControlsOnly(handleClose)}
         maxWidth="xs"
@@ -205,11 +206,11 @@ const AddCategoryDialog: React.FC<AddCategoryDialogProps> = ({
         <DialogTitle sx={{ p: 0 }}>
           <Box sx={{
             display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-            px: 3, py: 2.5, borderBottom: '1px solid', borderColor: 'divider',
+            px: 3, py: 1, borderBottom: '1px solid', borderColor: 'divider',
           }}>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
               <Box sx={{
-                width: 38, height: 38, borderRadius: '50%',
+                width: 32, height: 32, borderRadius: '50%',
                 bgcolor: 'rgba(210,18,46,0.1)',
                 display: 'flex', alignItems: 'center', justifyContent: 'center',
               }}>
@@ -309,7 +310,7 @@ const AddCategoryDialog: React.FC<AddCategoryDialogProps> = ({
             }
           </Button>
         </DialogActions>
-      </Dialog>
+      </SidePanel>
 
       {/* ── Success toast ── */}
       <SuccessToast

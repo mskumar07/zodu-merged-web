@@ -3,7 +3,7 @@ import {
   Box,
   Button,
   CircularProgress,
-  Dialog,
+  
   DialogContent,
   DialogTitle,
   IconButton,
@@ -16,6 +16,7 @@ import PictureAsPdfOutlinedIcon from "@mui/icons-material/PictureAsPdfOutlined";
 import DescriptionOutlinedIcon from "@mui/icons-material/DescriptionOutlined";
 import TableChartOutlinedIcon from "@mui/icons-material/TableChartOutlined";
 import InsertDriveFileOutlinedIcon from "@mui/icons-material/InsertDriveFileOutlined";
+import SidePanel from "@components/SidePanel";
 
 export interface AttachmentItem {
   id:   string;
@@ -86,7 +87,7 @@ function AttachmentViewer({ file, onClose }: { file: AttachmentItem | null; onCl
   const previewable = file?.kind === "image" || file?.kind === "pdf";
 
   return (
-    <Dialog
+    <SidePanel
       open={!!file}
       onClose={onClose}
       maxWidth="lg"
@@ -160,7 +161,7 @@ function AttachmentViewer({ file, onClose }: { file: AttachmentItem | null; onCl
           </Box>
         )}
       </DialogContent>
-    </Dialog>
+    </SidePanel>
   );
 }
 

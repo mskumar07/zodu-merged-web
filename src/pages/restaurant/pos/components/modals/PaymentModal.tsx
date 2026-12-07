@@ -1,6 +1,6 @@
 import React from "react";
 import {
-  Dialog, DialogTitle, DialogContent, DialogActions,
+  DialogTitle, DialogContent, DialogActions,
   Button, Box, Typography, Divider,
 } from "@mui/material";
 import CreditCardIcon from "@mui/icons-material/CreditCard";
@@ -9,6 +9,7 @@ import MoneyIcon from "@mui/icons-material/Money";
 import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 import type { RestaurantCartItem } from "../../api/restaurantPosApi";
 import { getItemPrice } from "../../api/restaurantPosApi";
+import SidePanel from "@components/SidePanel";
 
 interface Props {
   open: boolean;
@@ -66,7 +67,7 @@ const PaymentModal: React.FC<Props> = ({
   const remaining = cartItems.length - preview.length;
 
   return (
-    <Dialog
+    <SidePanel
       open={open}
       onClose={onClose}
       maxWidth="xs"
@@ -223,7 +224,7 @@ const PaymentModal: React.FC<Props> = ({
           {isLoading ? "Processing..." : `Collect ₹${total.toFixed(2)}`}
         </Button>
       </DialogActions>
-    </Dialog>
+    </SidePanel>
   );
 };
 

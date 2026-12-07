@@ -1,8 +1,9 @@
-import { Box, Dialog, IconButton, Typography } from '@mui/material';
+import { Box, IconButton, Typography } from '@mui/material';
 import CloseIcon from '@mui/icons-material/Close';
 import { closeFromControlsOnly } from '@utils/dialog';
 import type { ColumnDef } from '@utils/DataTable';
 import type { ListRow } from './invoiceTableParts';
+import SidePanel from "@components/SidePanel";
 
 /**
  * Read-only details for one table row. It lists the tab's own columns, so every
@@ -16,7 +17,7 @@ export default function RowDetailsDialog<T extends object>({ title, row, columns
 }) {
   const fields = columns.filter((c) => c.key !== 'sno' && c.key !== 'actions');
   return (
-    <Dialog open={!!row} onClose={closeFromControlsOnly(onClose)} fullWidth maxWidth="xs">
+    <SidePanel open={!!row} onClose={closeFromControlsOnly(onClose)} fullWidth maxWidth="xs">
       {row && (
         <Box sx={{ p: 2.5 }}>
           <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1.5 }}>
@@ -31,6 +32,6 @@ export default function RowDetailsDialog<T extends object>({ title, row, columns
           ))}
         </Box>
       )}
-    </Dialog>
+    </SidePanel>
   );
 }

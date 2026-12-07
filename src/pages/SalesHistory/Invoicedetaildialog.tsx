@@ -5,7 +5,7 @@ import { useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { useInvoiceSettingsForSale } from "@hooks/useInvoiceSettingsForSale";
 import {
-  Dialog, DialogContent, DialogActions,
+  DialogContent, DialogActions,
   Box, Typography, IconButton, Chip, Divider,
   Paper, CircularProgress, Table, TableBody, TableCell,
   TableContainer, TableHead, TableRow, Tooltip,
@@ -42,20 +42,15 @@ import SuccessToast from "@components/Common/SuccessToast";
 import { invoiceCopyMark, invoiceCopyTypesForSale } from "@utils/invoiceCopyTypes";
 import { isNonBindingSaleType, saleDocumentLabel } from "@utils/saleType";
 import { gstSummaryRows, gstBreakdownFromLines } from "@utils/gstSummary";
+import SidePanel from "@components/SidePanel";
 
 // ─────────────────────────────────────────────────────────────
 // Styled helpers
 // ─────────────────────────────────────────────────────────────
-const StyledDialog = styled(Dialog, {
+const StyledDialog = styled(SidePanel, {
   shouldForwardProp: (prop) => prop !== "isRestaurant",
-})<{ isRestaurant?: boolean }>(({ isRestaurant }) => ({
-  "& .MuiDialog-paper": {
-    maxWidth: isRestaurant ? 960 : 1100,
-    width: "100%",
-    maxHeight: "92vh",
-    borderRadius: 16,
-    backgroundColor: "#fff",
-  },
+})<{ isRestaurant?: boolean }>(() => ({
+  "& .MuiDrawer-paper": { backgroundColor: "#fff" },
 }));
 
 const InfoCard = styled(Paper)(() => ({

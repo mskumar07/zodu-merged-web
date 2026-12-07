@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import {
-  Dialog, DialogTitle, DialogContent, DialogActions,
+  DialogTitle, DialogContent, DialogActions,
   Box, Typography, TextField, Button, IconButton,
   Select, MenuItem, FormControl, InputAdornment, ListSubheader,
   Table, TableHead, TableBody, TableRow, TableCell,
@@ -46,6 +46,9 @@ import { getTenantContext } from "@store/tenantContext";
 import { closeFromControlsOnly } from "@utils/dialog";
 import { useBlockWhenReadOnly } from "@hooks/useSubscriptionGuard";
 import { localDateStr } from "@utils/localDate";
+import SidePanel from "@components/SidePanel";
+import ConfirmDeleteDialog from "@components/Common/ConfirmDeleteDialog";
+import BaseStatusChip from "@components/Common/StatusChip";
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL ?? "https://api.myzodu.com";
 
@@ -244,7 +247,7 @@ function AttachmentsSection({ attachments, onAdd, onRemove, onUpload }: Attachme
           })}
         </Box>
       )}
-      <Dialog open={!!previewFile} onClose={closeFromControlsOnly(() => setPreviewFile(null))} maxWidth="md" fullWidth PaperProps={{ sx: { borderRadius: 3, overflow: "hidden" } }}>
+      <SidePanel open={!!previewFile} onClose={closeFromControlsOnly(() => setPreviewFile(null))} maxWidth="md" fullWidth PaperProps={{ sx: { borderRadius: 3, overflow: "hidden" } }}>
         <DialogTitle sx={{ px: 3, py: 2, borderBottom: "1px solid #F1F5F9", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
           <Box sx={{ display: "flex", alignItems: "center", gap: 1.5, minWidth: 0 }}>
             {previewFile && getFileIcon(previewFile.type)}
@@ -268,7 +271,7 @@ function AttachmentsSection({ attachments, onAdd, onRemove, onUpload }: Attachme
           <Typography sx={{ fontSize: 11, color: "#9CA3AF" }}>Click outside to close</Typography>
           <Button size="small" onClick={() => { onRemove(previewFile!.id); setPreviewFile(null); }} startIcon={<DeleteOutlineIcon sx={{ fontSize: 15 }} />} sx={{ color: "#EF4444", fontWeight: 700, fontSize: 12, px: 1.5, py: 0.5, borderRadius: 1.5, "&:hover": { bgcolor: "#FEF2F2" } }}>Remove File</Button>
         </DialogActions>
-      </Dialog>
+      </SidePanel>
     </Box>
   );
 }
@@ -384,7 +387,7 @@ function ItemPickerDialog({ open, onClose, alreadyAdded, alreadyAddedNames, onCo
   };
 
   return (
-    <Dialog open={open} onClose={closeFromControlsOnly(handleClose)} fullWidth maxWidth="md" PaperProps={{ sx: { borderRadius: 3, maxHeight: "82vh", height: "82vh", display: "flex", flexDirection: "column", boxShadow: "0 25px 60px rgba(15,23,42,0.28)" } }}>
+    <SidePanel open={open} onClose={closeFromControlsOnly(handleClose)} fullWidth maxWidth="md" PaperProps={{ sx: { borderRadius: 3, maxHeight: "82vh", height: "82vh", display: "flex", flexDirection: "column", boxShadow: "0 25px 60px rgba(15,23,42,0.28)" } }}>
       <DialogTitle sx={{ px: 3, py: 2, borderBottom: "1px solid #F1F5F9", display: "flex", alignItems: "center", justifyContent: "space-between", flexShrink: 0 }}>
         <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
           <Box sx={{ p: 0.8, bgcolor: "rgba(210,31,60,0.08)", borderRadius: 2, display: "flex" }}><InventoryOutlinedIcon sx={{ color: "#D21F3C", fontSize: 20 }} /></Box>
@@ -401,7 +404,7 @@ function ItemPickerDialog({ open, onClose, alreadyAdded, alreadyAddedNames, onCo
         </Box>
       </DialogTitle>
       <Box sx={{ px: 3, pt: 2, pb: 1.5, flexShrink: 0, borderBottom: "1px solid #F1F5F9" }}>
-        <TextField value={search} onChange={e => setSearch(e.target.value)} placeholder="Search by name or item ID…" size="small" fullWidth InputProps={{ startAdornment: <InputAdornment position="start"><SearchIcon sx={{ fontSize: 17, color: "#9CA3AF" }} /></InputAdornment> }} sx={{ "& .MuiOutlinedInput-root": { bgcolor: "#F8FAFC", borderRadius: 2, fontSize: 13, "& fieldset": { borderColor: "#E2E8F0" }, "&:hover fieldset": { borderColor: "#D21F3C" }, "&.Mui-focused fieldset": { borderColor: "#D21F3C", borderWidth: 2 } } }} />
+        <TextField value={search} onChange={e => setSearch(e.target.value)} placeholder="Search by name or item ID…" size="small" fullWidth InputProps={{ startAdornment: <InputAdornment position="start"><SearchIcon sx={{ fontSize: 17, color: "#9CA3AF" }} /></InputAdornment> }} sx={{ "& .MuiOutlinedInput-root": { bgcolor: "#fff", borderRadius: 2, fontSize: 13, "& fieldset": { borderColor: "#E2E8F0" }, "&:hover fieldset": { borderColor: "#D21F3C" }, "&.Mui-focused fieldset": { borderColor: "#D21F3C", borderWidth: 2 } } }} />
       </Box>
       <DialogContent sx={{ p: 0, overflowY: "auto", flex: 1, overscrollBehavior: "contain" }}>
         {isLoading ? (
@@ -459,7 +462,7 @@ function ItemPickerDialog({ open, onClose, alreadyAdded, alreadyAddedNames, onCo
           </Table>
         )}
       </DialogContent>
-      <DialogActions sx={{ px: 3, py: 2, bgcolor: "#F8FAFC", borderTop: "1px solid #F1F5F9", gap: 1.5, flexShrink: 0, justifyContent: "space-between" }}>
+      <DialogActions sx={{ px: 3, py: 1, bgcolor: "#fff", borderTop: "1px solid #F1F5F9", gap: 1.5, flexShrink: 0, justifyContent: "space-between" }}>
         <Typography sx={{ fontSize: 12, color: "#9CA3AF" }}>{catalogue.length} item{catalogue.length !== 1 ? "s" : ""} shown</Typography>
         <Box sx={{ display: "flex", gap: 1.5 }}>
           <Button onClick={handleClose} sx={{ color: "#374151", fontWeight: 700, px: 2.5, py: 0.9, fontSize: 13, borderRadius: 2, "&:hover": { bgcolor: "#F3F4F6" } }}>Cancel</Button>
@@ -483,7 +486,7 @@ function ItemPickerDialog({ open, onClose, alreadyAdded, alreadyAddedNames, onCo
           <DeleteOutlineIcon sx={{ fontSize: 16 }} /> Delete
         </MenuItem>
       </Menu>
-    </Dialog>
+    </SidePanel>
   );
 }
 
@@ -531,7 +534,7 @@ function CreateExpenseItemDialog({ open, onClose, onSave, initialValue = null }:
 
   const inputSx = {
     "& .MuiOutlinedInput-root": {
-      bgcolor: "#F8FAFC", fontSize: 13, borderRadius: "8px",
+      bgcolor: "#fff", fontSize: 13, borderRadius: "8px",
       "& fieldset": { borderColor: "#E2E8F0" },
       "&:hover fieldset": { borderColor: "#D21F3C" },
       "&.Mui-focused fieldset": { borderColor: "#D21F3C", borderWidth: 2 },
@@ -555,7 +558,7 @@ function CreateExpenseItemDialog({ open, onClose, onSave, initialValue = null }:
   };
 
   return (
-    <Dialog open={open} onClose={closeFromControlsOnly(handleClose)} fullWidth maxWidth="sm" PaperProps={{ sx: { borderRadius: 3, boxShadow: "0 25px 60px rgba(15,23,42,0.28)" } }}>
+    <SidePanel open={open} onClose={closeFromControlsOnly(handleClose)} fullWidth maxWidth="sm" PaperProps={{ sx: { borderRadius: 3, boxShadow: "0 25px 60px rgba(15,23,42,0.28)" } }}>
       <DialogTitle sx={{ px: 3, py: 2.5, borderBottom: "1px solid #F1F5F9", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
         <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
           <Box sx={{ p: 0.8, bgcolor: "rgba(210,31,60,0.08)", borderRadius: 2, display: "flex" }}>
@@ -620,7 +623,7 @@ function CreateExpenseItemDialog({ open, onClose, onSave, initialValue = null }:
         </Box>
       </DialogContent>
 
-      <DialogActions sx={{ px: 3, py: 2, bgcolor: "#F8FAFC", borderTop: "1px solid #F1F5F9", gap: 1.5 }}>
+      <DialogActions sx={{ px: 3, py: 1, bgcolor: "#fff", borderTop: "1px solid #F1F5F9", gap: 1.5 }}>
         <Button onClick={handleClose} disabled={saving} startIcon={<CloseIcon sx={{ fontSize: 15 }} />} sx={{ color: "#374151", fontWeight: 700, px: 2.5, py: 0.9, fontSize: 13, borderRadius: 2, "&:hover": { bgcolor: "#F3F4F6" } }}>
           Cancel
         </Button>
@@ -630,7 +633,7 @@ function CreateExpenseItemDialog({ open, onClose, onSave, initialValue = null }:
           {saving ? (isEditMode ? "Updating…" : "Saving…") : isEditMode ? "Update Expense Item" : "Save Expense Item"}
         </Button>
       </DialogActions>
-    </Dialog>
+    </SidePanel>
   );
 }
 
@@ -643,26 +646,11 @@ interface DeleteItemConfirmDialogProps {
 }
 function DeleteItemConfirmDialog({ open, itemName, onClose, onConfirm }: DeleteItemConfirmDialogProps) {
   return (
-    <Dialog open={open} onClose={closeFromControlsOnly(onClose)} fullWidth maxWidth="xs" PaperProps={{ sx: { borderRadius: 3, boxShadow: "0 25px 60px rgba(15,23,42,0.28)" } }}>
-      <DialogContent sx={{ p: 3, display: "flex", flexDirection: "column", alignItems: "center", textAlign: "center", gap: 1.5 }}>
-        <Box sx={{ width: 52, height: 52, borderRadius: "50%", bgcolor: "#FEF2F2", display: "flex", alignItems: "center", justifyContent: "center" }}>
-          <DeleteOutlineIcon sx={{ fontSize: 26, color: "#EF4444" }} />
-        </Box>
-        <Typography sx={{ fontSize: 16, fontWeight: 800, color: "#0F172A" }}>Remove Item?</Typography>
-        <Typography sx={{ fontSize: 13, color: "#6B7280" }}>
-          {itemName ? <>Are you sure you want to remove <b>{itemName}</b> from this expense?</> : "Are you sure you want to remove this item from this expense?"}
-        </Typography>
-      </DialogContent>
-      <DialogActions sx={{ px: 3, pb: 3, pt: 0, gap: 1.5, justifyContent: "center" }}>
-        <Button onClick={onClose} sx={{ color: "#374151", fontWeight: 700, px: 2.5, py: 0.9, fontSize: 13, borderRadius: 2, "&:hover": { bgcolor: "#F3F4F6" } }}>
-          Cancel
-        </Button>
-        <Button variant="contained" onClick={onConfirm} startIcon={<DeleteOutlineIcon sx={{ fontSize: 16 }} />} disableElevation
-          sx={{ bgcolor: "#EF4444", color: "#fff", fontWeight: 700, px: 2.5, py: 0.9, fontSize: 13, borderRadius: 2, "&:hover": { bgcolor: "#DC2626" } }}>
-          Remove Item
-        </Button>
-      </DialogActions>
-    </Dialog>
+    <ConfirmDeleteDialog
+      open={open} onClose={onClose} onConfirm={onConfirm}
+      title="Remove Item?" confirmLabel="Remove Item"
+      message={itemName ? <>Are you sure you want to remove <strong>{itemName}</strong> from this expense?</> : "Are you sure you want to remove this item from this expense?"}
+    />
   );
 }
 
@@ -963,7 +951,7 @@ export default function AddNewExpenseDialog({ open, onClose, onSuccess, editExpe
 
   const inputSx = {
     "& .MuiOutlinedInput-root": {
-      bgcolor: "#F8FAFC", fontSize: 13, borderRadius: "8px",
+      bgcolor: "#fff", fontSize: 13, borderRadius: "8px",
       "& fieldset": { borderColor: "#E2E8F0" },
       "&:hover fieldset": { borderColor: "#D21F3C" },
       "&.Mui-focused fieldset": { borderColor: "#D21F3C", borderWidth: 2 },
@@ -1009,7 +997,7 @@ export default function AddNewExpenseDialog({ open, onClose, onSuccess, editExpe
         onClose={closeCatalogFlyout}
         onConfirm={confirmDeleteItem}
       />
-      <Dialog open={open} onClose={closeFromControlsOnly(handleDiscard)} fullWidth maxWidth="lg" PaperProps={{ sx: { borderRadius: 3, maxHeight: "90vh", display: "flex", flexDirection: "column", boxShadow: "0 25px 60px rgba(15,23,42,0.2)" } }}>
+      <SidePanel open={open} onClose={closeFromControlsOnly(handleDiscard)} fullWidth maxWidth="lg" PaperProps={{ sx: { borderRadius: 3, maxHeight: "90vh", display: "flex", flexDirection: "column", boxShadow: "0 25px 60px rgba(15,23,42,0.2)" } }}>
 
         {/* Header */}
         <DialogTitle sx={{ px: 3, py: 2, borderBottom: "1px solid #F1F5F9", display: "flex", alignItems: "center", justifyContent: "space-between", flexShrink: 0, position: "sticky", top: 0, zIndex: 10, bgcolor: "#fff" }}>
@@ -1088,7 +1076,7 @@ export default function AddNewExpenseDialog({ open, onClose, onSuccess, editExpe
                     ...inputSx,
                     "& .MuiOutlinedInput-root": {
                       ...inputSx["& .MuiOutlinedInput-root"],
-                      bgcolor: "#F8FAFC",
+                      bgcolor: "#fff",
                       fontSize: 13,
                       borderRadius: "8px",
                     },
@@ -1140,7 +1128,7 @@ export default function AddNewExpenseDialog({ open, onClose, onSuccess, editExpe
                       if (!v) return <Typography sx={{ color: "#9CA3AF", fontSize: 13 }}>Select Category</Typography>;
                       return categories.find(c => String(c.value) === String(v))?.label ?? String(v);
                     }}
-                    sx={{ bgcolor: "#F8FAFC", fontSize: 13, borderRadius: "8px" }}
+                    sx={{ bgcolor: "#fff", fontSize: 13, borderRadius: "8px" }}
                     MenuProps={{ PaperProps: { sx: { mt: 0.5, maxHeight: 300, borderRadius: 2, boxShadow: "0 18px 40px rgba(15,23,42,0.12)" } } }}>
                     {categories.length === 0
                       ? <MenuItem disabled sx={{ fontSize: 13 }}>No categories found</MenuItem>
@@ -1281,7 +1269,7 @@ export default function AddNewExpenseDialog({ open, onClose, onSuccess, editExpe
                 </Box>
                 <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
                   <Typography sx={{ fontSize: 12, color: "#6B7280", fontWeight: 500 }}>Status</Typography>
-                  <Chip label={paymentStatus().toUpperCase()} size="small" sx={{ fontSize: 10, fontWeight: 800, height: 20, ...(paymentStatus() === "paid" && { bgcolor: "#F0FDF4", color: "#166534" }), ...(paymentStatus() === "partial" && { bgcolor: "#FFFBEB", color: "#92400E" }), ...(paymentStatus() === "pending" && { bgcolor: "#F3F4F6", color: "#374151" }) }} />
+                  <BaseStatusChip label={paymentStatus().toUpperCase()} tone={paymentStatus() === "paid" ? "green" : paymentStatus() === "partial" ? "orange" : "red"} dot size="xs" />
                 </Box>
               </Paper>
 
@@ -1343,7 +1331,7 @@ export default function AddNewExpenseDialog({ open, onClose, onSuccess, editExpe
         </DialogContent>
 
         {/* Footer */}
-        <DialogActions sx={{ px: 3, py: 2, bgcolor: "#F8FAFC", borderTop: "1px solid #F1F5F9", gap: 1.5, flexShrink: 0 }}>
+        <DialogActions sx={{ px: 3, py: 1, bgcolor: "#fff", borderTop: "1px solid #F1F5F9", gap: 1.5, flexShrink: 0 }}>
           <Button onClick={handleDiscard} sx={{ color: "#374151", fontWeight: 700, px: 3, py: 1, fontSize: 13, borderRadius: 2, "&:hover": { bgcolor: "#F3F4F6" } }}>Discard</Button>
           <Button variant="contained" onClick={handleSave}
             startIcon={isSaving ? <CircularProgress size={15} sx={{ color: "#fff" }} /> : <SaveOutlinedIcon sx={{ fontSize: 17 }} />}
@@ -1352,7 +1340,7 @@ export default function AddNewExpenseDialog({ open, onClose, onSuccess, editExpe
             {isSaving ? "Saving…" : isEditMode ? "Update Expense" : "Save Expense"}
           </Button>
         </DialogActions>
-      </Dialog>
+      </SidePanel>
 
       <VendorEditDeleteDialogs actions={vendorActions} vendorType="Expense" />
 

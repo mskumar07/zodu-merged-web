@@ -13,7 +13,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   Box, Typography, IconButton, Button, TextField, Select,
   MenuItem, CircularProgress, Divider,
-  Dialog, DialogContent,
+  DialogContent,
   Table, TableBody, TableCell, TableHead, TableRow,
   Checkbox, FormControlLabel, alpha,
 } from "@mui/material";
@@ -36,6 +36,7 @@ import { buildInvoiceContext, computeReturnBreakdown } from "./returnCredit";
 import { useBlockWhenReadOnly } from "@hooks/useSubscriptionGuard";
 import { localDateStr, toDateInputValue } from "@utils/localDate";
 import { ReturnDateInput, useReturnDate } from "@components/Common/ReturnDateInput";
+import SidePanel from "@components/SidePanel";
 
 interface Props {
   sale: Sale;
@@ -321,7 +322,7 @@ const canConfirm = someSelected && !!reason && returnDateValid && (!payNow || !s
   };
 
   return (
-    <Dialog
+    <SidePanel
       open
       onClose={onClose}
       maxWidth="lg"
@@ -840,9 +841,9 @@ const canConfirm = someSelected && !!reason && returnDateValid && (!payNow || !s
       {/* ── Footer — slate-50, Cancel text + Confirm Return red CTA ──────── */}
       <Box sx={{
         display: "flex", alignItems: "center", justifyContent: "flex-end", gap: 2,
-        px: 4, py: 2.5,
+        px: 4, py: 1,
         borderTop: "1px solid #E2E8F0",
-        bgcolor: "#F8FAFC",
+        bgcolor: "#fff",
       }}>
         <Button
           onClick={onClose}
@@ -874,6 +875,6 @@ const canConfirm = someSelected && !!reason && returnDateValid && (!payNow || !s
           {mutation.isPending ? "Submitting..." : editReturn ? "Update Return" : isCreditNote ? "Issue Credit Note" : "Confirm Return"}
         </Button>
       </Box>
-    </Dialog>
+    </SidePanel>
   );
 }

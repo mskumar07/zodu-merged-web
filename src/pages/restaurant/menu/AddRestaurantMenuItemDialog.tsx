@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { closeFromControlsOnly } from "@utils/dialog";
 import {
-  Dialog,
+  
   DialogTitle,
   DialogContent,
   DialogActions,
@@ -40,6 +40,7 @@ import { InvoiceSettingsData } from "@store/slices/userSlice";
 import { updateKotItemRouting, useKotCounters, useKotItemRouting } from "@pages/MenuItemScreen/kotApi";
 import { useQueryClient } from "@tanstack/react-query";
 import { useBlockWhenReadOnly } from "@hooks/useSubscriptionGuard";
+import SidePanel from "@components/SidePanel";
 
 // ─── Types ─────────────────────────────────────────────────────────────────────
 
@@ -563,7 +564,7 @@ const AddRestaurantMenuItemDialog: React.FC<
   // ─── Render ────────────────────────────────────────────────────────────────
   return (
     <>
-    <Dialog
+    <SidePanel
       open={open}
       onClose={closeFromControlsOnly(handleClose)}
       maxWidth="md"
@@ -590,7 +591,7 @@ const AddRestaurantMenuItemDialog: React.FC<
             alignItems: "center",
             justifyContent: "space-between",
             px: 3,
-            py: 2.5,
+            py: 1,
             borderBottom: "1px solid",
             borderColor: "divider",
           }}
@@ -1306,7 +1307,7 @@ const AddRestaurantMenuItemDialog: React.FC<
       </DialogActions>
 
       {/* ── Variant Modal ─────────────────────────────────────────────────── */}
-      <Dialog open={variantModalOpen} onClose={closeFromControlsOnly(() => setVariantModalOpen(false))} maxWidth="sm" fullWidth>
+      <SidePanel open={variantModalOpen} onClose={closeFromControlsOnly(() => setVariantModalOpen(false))} maxWidth="sm" fullWidth>
         <DialogTitle sx={{ fontWeight: 800, fontSize: 16, borderBottom: "1px solid #F1F5F9", pb: 1.5 }}>
           Variants
         </DialogTitle>
@@ -1349,8 +1350,8 @@ const AddRestaurantMenuItemDialog: React.FC<
             Save Variants
           </Button>
         </DialogActions>
-      </Dialog>
-    </Dialog>
+      </SidePanel>
+    </SidePanel>
     <SuccessToast message={toastMsg} onClose={() => setToastMsg("")} severity={toastSeverity} />
     </>
   );

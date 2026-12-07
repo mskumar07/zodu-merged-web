@@ -10,7 +10,7 @@
  */
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { flushSync } from "react-dom";
-import { Box, Chip, CircularProgress, Dialog, DialogContent, DialogTitle, IconButton, Stack, Tooltip, Typography } from "@mui/material";
+import { Box, Chip, CircularProgress, DialogContent, DialogTitle, IconButton, Stack, Tooltip, Typography } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
 import RefreshIcon from "@mui/icons-material/Refresh";
 import CloseIcon from "@mui/icons-material/Close";
@@ -42,6 +42,7 @@ import {
   type KdsItemSummaryEntry,
   type KdsOrderTypeSummaryEntry,
 } from "./useKdsData";
+import SidePanel from "@components/SidePanel";
 
 // Order-type visual language — three hues spaced apart on the wheel so they
 // stay distinguishable at a glance under kitchen lighting: Dine-In in brand
@@ -332,7 +333,7 @@ function ItemOrdersModal({ itemName, rows, pendingItemKeys, onMarkReady, onClose
   const totalQty = useMemo(() => rows.reduce((sum, r) => sum + r.qty, 0), [rows]);
 
   return (
-    <Dialog
+    <SidePanel
       open={itemName !== null}
       onClose={onClose}
       maxWidth="sm"
@@ -463,7 +464,7 @@ function ItemOrdersModal({ itemName, rows, pendingItemKeys, onMarkReady, onClose
           )}
         </Stack>
       </DialogContent>
-    </Dialog>
+    </SidePanel>
   );
 }
 

@@ -1,6 +1,6 @@
 import React, { useMemo, useState, useEffect } from "react";
 import {
-  Dialog,
+  
   DialogTitle,
   DialogContent,
   DialogActions,
@@ -11,6 +11,7 @@ import {
   Chip,
   Stack,
 } from "@mui/material";
+import SidePanel from "@components/SidePanel";
 
 interface Props {
   open: boolean;
@@ -57,7 +58,7 @@ const KgModal: React.FC<Props> = ({ open, onClose, productName,onAdd,price, last
 
 
   return (
-    <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth>
+    <SidePanel open={open} onClose={onClose} maxWidth="sm" fullWidth>
       <DialogTitle>Select Variant for {productName}</DialogTitle>
       <DialogContent>
         <Box sx={{ mt: 2 }}>
@@ -104,7 +105,7 @@ const KgModal: React.FC<Props> = ({ open, onClose, productName,onAdd,price, last
           Confirm
         </Button>
       </DialogActions>
-    </Dialog>
+    </SidePanel>
   );
 };
 

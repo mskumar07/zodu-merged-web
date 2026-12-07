@@ -1,6 +1,6 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
 import {
-  Dialog, DialogTitle, DialogContent, IconButton, Box, Typography, CircularProgress,
+  DialogTitle, DialogContent, IconButton, Box, Typography, CircularProgress,
 } from '@mui/material';
 import CloseIcon from '@mui/icons-material/Close';
 import ErrorOutlineIcon from '@mui/icons-material/ErrorOutline';
@@ -10,6 +10,7 @@ import {
   Html5QrcodeScannerState,
   type Html5QrcodeCameraScanConfig,
 } from 'html5-qrcode';
+import SidePanel from "@components/SidePanel";
 
 interface CameraBarcodeScannerProps {
   open: boolean;
@@ -154,7 +155,7 @@ const CameraBarcodeScanner: React.FC<CameraBarcodeScannerProps> = ({
   };
 
   return (
-    <Dialog open={open} onClose={handleClose} maxWidth="xs" fullWidth
+    <SidePanel open={open} onClose={handleClose} maxWidth="xs" fullWidth
       PaperProps={{ sx: { borderRadius: 2 } }}>
       <DialogTitle sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', py: 1.5 }}>
         <Typography fontWeight={700} fontSize={16}>{title}</Typography>
@@ -186,7 +187,7 @@ const CameraBarcodeScanner: React.FC<CameraBarcodeScannerProps> = ({
           </Box>
         )}
       </DialogContent>
-    </Dialog>
+    </SidePanel>
   );
 };
 

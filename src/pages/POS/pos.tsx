@@ -21,7 +21,7 @@ import {
 import {
   Box, Typography, TextField, Button, IconButton, Table, TableBody,
   TableCell, TableHead, TableRow, TableFooter, Divider, Chip, Paper, InputAdornment,
-  Tooltip, Fade, Badge, Dialog, DialogTitle, DialogContent, DialogActions,
+  Tooltip, Fade, Badge, DialogTitle, DialogContent, DialogActions,
   List, ListItem, ListItemText, ListItemSecondaryAction,
   Select, MenuItem, CircularProgress,
 } from "@mui/material";
@@ -99,6 +99,7 @@ import CurrencyRupeeIcon      from "@mui/icons-material/CurrencyRupee";
 import { runIfSubscribed } from "@utils/subscriptionGuard";
 import { useModulePermission } from "@hooks/useModulePermission";
 import { localDateStr } from "@utils/localDate";
+import SidePanel from "@components/SidePanel";
 
 const INR = (v: number) =>
   new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 2 }).format(v);
@@ -2394,7 +2395,7 @@ console.log("test",serverHolds)
                                   maxRows={2}
                                   sx={{
                                     mt: 0.5,
-                                    "& .MuiOutlinedInput-root": { fontSize: 12, bgcolor: "#FAFAFA", minHeight: 38, padding: "3px 6px", alignItems: "flex-start", "& fieldset": { borderColor: "#E5E7EB" } },
+                                    "& .MuiOutlinedInput-root": { fontSize: 12, bgcolor: "#fff", minHeight: 38, padding: "3px 6px", alignItems: "flex-start", "& fieldset": { borderColor: "#E5E7EB" } },
                                     "& .MuiOutlinedInput-input": { padding: 0 },
                                   }}
                                 />}
@@ -2545,7 +2546,7 @@ console.log("test",serverHolds)
                                   sx={{
                                     mt: 0.5,
                                     verticalAlign: "top",
-                                    "& .MuiOutlinedInput-root": { fontSize: 12, bgcolor: "#FAFAFA", minHeight: 50, padding: "4px 6px", alignItems: "flex-start", "& fieldset": { borderColor: "#E5E7EB" } },
+                                    "& .MuiOutlinedInput-root": { fontSize: 12, bgcolor: "#fff", minHeight: 50, padding: "4px 6px", alignItems: "flex-start", "& fieldset": { borderColor: "#E5E7EB" } },
                                     "& .MuiOutlinedInput-input": { padding: 0.3 },
                                   }}
                                 />}
@@ -2635,7 +2636,7 @@ console.log("test",serverHolds)
                   Vehicle No only joins the row when POS settings enable it. */}
               <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: showVehicleNo ? "minmax(0,1.3fr) auto minmax(0,1fr) auto minmax(0,1fr)" : "minmax(0,1.3fr) auto minmax(0,1fr)" }, columnGap: 1.5, rowGap: 0.75, alignItems: "center" }}>
                 <Box sx={{ position: "relative" }}>
-                  <TextField inputRef={customerNameRef} value={customerQuery} onChange={e => handleCustomerQueryChange(e.target.value)} onFocus={() => { setZone("CUSTOMER"); if (customer.id) { setCustomerQuery(""); clearCustomerResults(); } else if (customerQuery.trim()) { setCustomerSuggestionsOpen(true); setCustomerSuggestionIdx(-1); } }} onBlur={() => setTimeout(() => setCustomerSuggestionsOpen(false), 180)} placeholder="Search by name, company or mobile" size="small" autoComplete="off" fullWidth InputProps={{ endAdornment: <InputAdornment position="end"><SearchIcon sx={{ fontSize: 16, color: "#6B7280" }} /></InputAdornment> }} sx={{ "& .MuiOutlinedInput-root": { borderRadius: 1.75, fontSize: 12, bgcolor: "#F8FAFC", "& fieldset": { borderColor: "#E2E8F0" }, "&:hover fieldset": { borderColor: modeAccent }, "&.Mui-focused fieldset": { borderColor: modeAccent } } }} inputProps={{ style: { padding: "7px 12px", fontWeight: 600 } }} />
+                  <TextField inputRef={customerNameRef} value={customerQuery} onChange={e => handleCustomerQueryChange(e.target.value)} onFocus={() => { setZone("CUSTOMER"); if (customer.id) { setCustomerQuery(""); clearCustomerResults(); } else if (customerQuery.trim()) { setCustomerSuggestionsOpen(true); setCustomerSuggestionIdx(-1); } }} onBlur={() => setTimeout(() => setCustomerSuggestionsOpen(false), 180)} placeholder="Search by name, company or mobile" size="small" autoComplete="off" fullWidth InputProps={{ endAdornment: <InputAdornment position="end"><SearchIcon sx={{ fontSize: 16, color: "#6B7280" }} /></InputAdornment> }} sx={{ "& .MuiOutlinedInput-root": { borderRadius: 1.75, fontSize: 12, bgcolor: "#fff", "& fieldset": { borderColor: "#E2E8F0" }, "&:hover fieldset": { borderColor: modeAccent }, "&.Mui-focused fieldset": { borderColor: modeAccent } } }} inputProps={{ style: { padding: "7px 12px", fontWeight: 600 } }} />
 
                   {customerSuggestionsOpen && customerQuery.trim() && (
                     <Paper elevation={8} sx={{ position: "absolute", bottom: "calc(100% + 4px)", left: 0, right: 0, zIndex: 9998, borderRadius: 2, border: "1px solid #E5E7EB", overflow: "hidden", boxShadow: "0 -16px 40px rgba(15,23,42,0.16)" }}>
@@ -2683,7 +2684,7 @@ console.log("test",serverHolds)
                   size="small"
                   fullWidth
                   InputProps={{ readOnly: true }}
-                  sx={{ "& .MuiOutlinedInput-root": { borderRadius: 1.75, fontSize: 12, bgcolor: "#F8FAFC", "& fieldset": { borderColor: "#E2E8F0" } } }}
+                  sx={{ "& .MuiOutlinedInput-root": { borderRadius: 1.75, fontSize: 12, bgcolor: "#fff", "& fieldset": { borderColor: "#E2E8F0" } } }}
                   inputProps={{ style: { padding: "7px 12px", fontWeight: 600, letterSpacing: "0.03em" } }}
                 />
                 {showVehicleNo && (
@@ -2705,7 +2706,7 @@ console.log("test",serverHolds)
                         </InputAdornment>
                       ),
                     }}
-                    sx={{ "& .MuiOutlinedInput-root": { borderRadius: 1.75, fontSize: 12, bgcolor: "#F8FAFC", "& fieldset": { borderColor: "#E2E8F0" }, "&:hover fieldset": { borderColor: modeAccent }, "&.Mui-focused fieldset": { borderColor: modeAccent } } }}
+                    sx={{ "& .MuiOutlinedInput-root": { borderRadius: 1.75, fontSize: 12, bgcolor: "#fff", "& fieldset": { borderColor: "#E2E8F0" }, "&:hover fieldset": { borderColor: modeAccent }, "&.Mui-focused fieldset": { borderColor: modeAccent } } }}
                     inputProps={{ style: { padding: "7px 12px", fontWeight: 600, letterSpacing: "0.03em" }, maxLength: 20 }}
                   />
                 )}
@@ -3114,7 +3115,7 @@ console.log("test",serverHolds)
               {/* Same outlined shape as Note so the pair reads as one row.
                   An empty cart has nothing to preview, hence the disabled state. */}
               <Button onClick={() => setPreviewOpen(true)} disabled={items.length === 0} variant="outlined" startIcon={<VisibilityOutlinedIcon sx={{ fontSize: 14 }} />}
-                sx={{ flex: 1, minWidth: 0, justifyContent: "flex-start", borderRadius: 2, py: 0.85, px: 1.5, fontSize: 12, fontWeight: 700, color: "#6B7280", borderColor: "#E5E7EB", bgcolor: "#FAFAFA", "&:hover": { borderColor: modeAccent, bgcolor: modeBg, color: modeAccent }, "&.Mui-disabled": { bgcolor: "#F9FAFB", color: "#C7CDD6", borderColor: "#EEF1F5" }, transition: "all 0.18s", textTransform: "none", gap: 0.5 }}>
+                sx={{ flex: 1, minWidth: 0, justifyContent: "flex-start", borderRadius: 2, py: 0.85, px: 1.5, fontSize: 12, fontWeight: 700, color: "#6B7280", borderColor: "#E5E7EB", bgcolor: "#FAFAFA", "&:hover": { borderColor: modeAccent, bgcolor: modeBg, color: modeAccent }, "&.Mui-disabled": { bgcolor: "#fff", color: "#C7CDD6", borderColor: "#EEF1F5" }, transition: "all 0.18s", textTransform: "none", gap: 0.5 }}>
                 Preview
               </Button>
             </Box>
@@ -3163,7 +3164,7 @@ console.log("test",serverHolds)
         <NoteModal open={noteModalOpen} onClose={() => setNoteModalOpen(false)} orderNote={orderNote} onApply={note => setOrderNote(note)} />
 
         {/* HOLD DIALOG */}
-        <Dialog open={holdDialogOpen && holdEnabled} onClose={() => setHoldDialogOpen(false)} maxWidth="md" fullWidth PaperProps={{ sx: { borderRadius: "16px", boxShadow: "0 20px 60px rgba(0,0,0,0.15)" } }}>
+        <SidePanel open={holdDialogOpen && holdEnabled} onClose={() => setHoldDialogOpen(false)} maxWidth="md" fullWidth PaperProps={{ sx: { borderRadius: "16px", boxShadow: "0 20px 60px rgba(0,0,0,0.15)" } }}>
           <Box sx={{ px: 3, py: 0.5, borderBottom: "1px solid #F1F5F9", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
             <Typography sx={{ fontSize: 18, fontWeight: 800 }}>Hold Orders</Typography>
             <IconButton onClick={() => setHoldDialogOpen(false)} sx={{ color: "#6B7280", "&:hover": { bgcolor: "#F3F4F6", color: "#111827" } }}><CloseIcon /></IconButton>
@@ -3171,7 +3172,7 @@ console.log("test",serverHolds)
           <Box sx={{ px: 3, py: 1.5 }}>
             <TextField fullWidth size="small" placeholder="Search by Hold ID, Customer Name or Amount... (Alt + S)"
               InputProps={{ startAdornment: <SearchIcon sx={{ fontSize: 18, color: "#9CA3AF", mr: 1 }} /> }}
-              sx={{ "& .MuiOutlinedInput-root": { borderRadius: "10px", bgcolor: "#F9FAFB", fontSize: 13 } }} />
+              sx={{ "& .MuiOutlinedInput-root": { borderRadius: "10px", bgcolor: "#fff", fontSize: 13 } }} />
           </Box>
           {/* The 6-column grid below doesn't reflow at phone dialog widths — scroll it
               horizontally there instead of clipping the ACTION column. */}
@@ -3211,10 +3212,10 @@ console.log("test",serverHolds)
           </Box>
           </Box>
           </Box>
-        </Dialog>
+        </SidePanel>
 
         {/* SAVE RESULT DIALOG */}
-        <Dialog open={!!saveResult?.open} onClose={handleCloseSaveResult} maxWidth={saveResult?.success ? "sm" : "xs"} fullWidth TransitionComponent={Fade}
+        <SidePanel open={!!saveResult?.open} onClose={handleCloseSaveResult} maxWidth={saveResult?.success ? "sm" : "xs"} fullWidth TransitionComponent={Fade}
           PaperProps={{ sx: { borderRadius: "20px", boxShadow: "0 24px 70px rgba(0,0,0,0.18)", overflow: "visible" } }}>
           {saveResult?.success ? (
             <>
@@ -3352,7 +3353,7 @@ console.log("test",serverHolds)
               </DialogActions>
             </>
           )}
-        </Dialog>
+        </SidePanel>
 
         {savedPdfData && (
           <Box sx={{ position: "fixed", left: -10000, top: 0, width: 794, pointerEvents: "none", opacity: 0 }}>
@@ -3372,7 +3373,7 @@ console.log("test",serverHolds)
         )}
 
         {/* INVOICE PREVIEW — the cart as it will print, before it is saved */}
-        <Dialog open={previewOpen} onClose={() => setPreviewOpen(false)} fullWidth maxWidth="lg"
+        <SidePanel open={previewOpen} onClose={() => setPreviewOpen(false)} fullWidth maxWidth="lg"
           PaperProps={{ sx: { borderRadius: 3, maxHeight: "92vh" } }}>
           <DialogTitle sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", px: 2.5, py: 1.5, borderBottom: "1px solid #F1F5F9" }}>
             <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
@@ -3398,7 +3399,7 @@ console.log("test",serverHolds)
           <DialogActions sx={{ px: 2.5, py: 1.5, borderTop: "1px solid #F1F5F9" }}>
             <Button onClick={() => setPreviewOpen(false)} sx={{ fontWeight: 700, color: "#6B7280" }}>Close</Button>
           </DialogActions>
-        </Dialog>
+        </SidePanel>
 
         <CustomerLedgerDialog open={customerLedgerOpen} onClose={() => setCustomerLedgerOpen(false)} custUuid={customer.id} customerName={customer.name || "—"} />
         <AddNewCustomerDialog

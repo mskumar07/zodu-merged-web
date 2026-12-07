@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { closeFromControlsOnly } from "@utils/dialog";
 import {
-  Dialog, DialogTitle, DialogContent, DialogActions,
+  DialogTitle, DialogContent, DialogActions,
   Box, Typography, TextField, Button, IconButton,
   Select, MenuItem, FormControl, InputAdornment,
   Divider, CircularProgress, Checkbox,
@@ -18,6 +18,7 @@ import {
 } from "./useCustomerapi";
 import type { AddCustomerResponse } from "./useCustomerapi";
 import { useBlockWhenReadOnly } from "@hooks/useSubscriptionGuard";
+import SidePanel from "@components/SidePanel";
 
 const theme = createTheme({
   palette: {
@@ -100,7 +101,7 @@ function SectionLabel({ children }: { children: string }) {
 
 const sx = {
   "& .MuiOutlinedInput-root": {
-    bgcolor: "#F8FAFC", fontSize: 13, borderRadius: "8px",
+    bgcolor: "#fff", fontSize: 13, borderRadius: "8px",
     "& fieldset": { borderColor: "#E2E8F0" },
     "&:hover fieldset": { borderColor: "#C8102E" },
     "&.Mui-focused fieldset": { borderColor: "#C8102E", borderWidth: 2 },
@@ -222,7 +223,7 @@ export default function AddNewCustomerDialog({ open, onClose, onSaved, editingCu
 
   return (
     <ThemeProvider theme={theme}>
-      <Dialog open={open} onClose={isPending ? undefined : closeFromControlsOnly(handleCancel)} fullWidth maxWidth="md"
+      <SidePanel open={open} onClose={isPending ? undefined : closeFromControlsOnly(handleCancel)} fullWidth maxWidth="md"
         PaperProps={{ sx: { borderRadius: 3, maxHeight: "90vh", display: "flex", flexDirection: "column", overflow: "hidden", boxShadow: "0 25px 60px rgba(15,23,42,0.18)" } }}>
 
         {/* Header */}
@@ -355,7 +356,7 @@ export default function AddNewCustomerDialog({ open, onClose, onSaved, editingCu
                       renderValue={v =>
                         v || <Typography sx={{ color: "#9CA3AF", fontSize: 13 }}>Select State</Typography>
                       }
-                      sx={{ bgcolor: "#F8FAFC", fontSize: 13, borderRadius: "8px" }}
+                      sx={{ bgcolor: "#fff", fontSize: 13, borderRadius: "8px" }}
                     >
                       {STATES.map(s => (
                         <MenuItem key={s} value={s} sx={{ fontSize: 13 }}>{s}</MenuItem>
@@ -445,7 +446,7 @@ export default function AddNewCustomerDialog({ open, onClose, onSaved, editingCu
                       renderValue={v =>
                         v || <Typography sx={{ color: "#9CA3AF", fontSize: 13 }}>Select State</Typography>
                       }
-                      sx={{ bgcolor: "#F8FAFC", fontSize: 13, borderRadius: "8px" }}
+                      sx={{ bgcolor: "#fff", fontSize: 13, borderRadius: "8px" }}
                     >
                       {STATES.map(s => (
                         <MenuItem key={s} value={s} sx={{ fontSize: 13 }}>{s}</MenuItem>
@@ -460,7 +461,7 @@ export default function AddNewCustomerDialog({ open, onClose, onSaved, editingCu
         </DialogContent>
 
         {/* Footer */}
-        <DialogActions sx={{ px: 3, py: 2.5, bgcolor: "#F8FAFC", borderTop: "1px solid #F1F5F9", gap: 1.5 }}>
+        <DialogActions sx={{ px: 3, py: 1, bgcolor: "#fff", borderTop: "1px solid #F1F5F9", gap: 1.5 }}>
           <Button variant="outlined" onClick={handleCancel} disabled={isPending}
             sx={{ borderColor: "#D1D5DB", color: "#374151", fontWeight: 700, px: 3, py: 1, fontSize: 13, borderRadius: 2, "&:hover": { borderColor: "#9CA3AF", bgcolor: "#F9FAFB" } }}>
             Cancel
@@ -477,7 +478,7 @@ export default function AddNewCustomerDialog({ open, onClose, onSaved, editingCu
             {isPending ? (isEditing ? "Updating…" : "Saving…") : (isEditing ? "Update Customer" : "Save Customer")}
           </Button>
         </DialogActions>
-      </Dialog>
+      </SidePanel>
 
       <SuccessToast message={successMsg} onClose={() => setSuccessMsg("")} />
       <SuccessToast message={error ?? ""} severity="error" onClose={() => setError(null)} />

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import {
-  Box, Button, Chip, CircularProgress, Dialog, DialogContent, IconButton, Tooltip, Typography,
+  Box, Button, CircularProgress, DialogContent, IconButton, Tooltip, Typography,
 } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
 import PrintOutlinedIcon from "@mui/icons-material/PrintOutlined";
@@ -10,6 +10,8 @@ import { closeFromControlsOnly } from "@utils/dialog";
 import { itemLabel, type KotBatch, type KotTicket } from "@utils/kot/kotTicket";
 import { fetchKotTickets } from "@pages/MenuItemScreen/kotApi";
 import { useKotPrinting } from "./useKotPrinting";
+import SidePanel from "@components/SidePanel";
+import BaseStatusChip from "@components/Common/StatusChip";
 
 const RED = "#d32f2f";
 const NAVY = "#1e2a5e";
@@ -24,20 +26,14 @@ interface Props {
   onResult: (message: string, severity: "success" | "error") => void;
 }
 
-const TYPE_CHIP: Record<KotTicket["kot_type"], { bg: string; fg: string }> = {
-  NEW: { bg: "#ecfdf5", fg: "#047857" },
-  ADD: { bg: "#eff6ff", fg: "#1d4ed8" },
-  CANCEL: { bg: "#fef2f2", fg: "#b91c1c" },
-};
-
 function statusChip(status: KotTicket["print_status"]) {
   if (status === "success" || status === "reprinted") {
-    return <Chip size="small" label={status === "reprinted" ? "Reprinted" : "Printed"} sx={{ height: 20, fontSize: 11, fontWeight: 700, bgcolor: "#ecfdf5", color: "#047857" }} />;
+    return <BaseStatusChip label={status === "reprinted" ? "Reprinted" : "Printed"} tone="green" dot />;
   }
   if (status === "failed") {
-    return <Chip size="small" label="Not printed" sx={{ height: 20, fontSize: 11, fontWeight: 700, bgcolor: "#fef2f2", color: "#b91c1c" }} />;
+    return <BaseStatusChip label="Not printed" tone="red" dot />;
   }
-  return <Chip size="small" label="Unconfirmed" sx={{ height: 20, fontSize: 11, fontWeight: 700, bgcolor: "#f3f4f6", color: "#6b7280" }} />;
+  return <BaseStatusChip label="Unconfirmed" tone="gray" dot />;
 }
 
 const formatTime = (iso: string) => {
@@ -72,7 +68,7 @@ export default function KotReprintDialog({ open, onClose, apiOrderId, zoduId, br
   };
 
   return (
-    <Dialog
+    <SidePanel
       open={open}
       onClose={closeFromControlsOnly(onClose)}
       maxWidth="sm"
@@ -130,7 +126,7 @@ export default function KotReprintDialog({ open, onClose, apiOrderId, zoduId, br
                     <Box sx={{ flex: 1, minWidth: 0 }}>
                       <Box sx={{ display: "flex", alignItems: "center", gap: 0.75, flexWrap: "wrap" }}>
                         <Typography sx={{ fontWeight: 700, fontSize: 13, color: "#111827" }}>{ticket.counter_name || "Billing counter"}</Typography>
-                        <Chip size="small" label={ticket.kot_type} sx={{ height: 20, fontSize: 11, fontWeight: 800, bgcolor: TYPE_CHIP[ticket.kot_type].bg, color: TYPE_CHIP[ticket.kot_type].fg }} />
+                        <BaseStatusChip label={ticket.kot_type} tone={ticket.kot_type === "NEW" ? "green" : ticket.kot_type === "ADD" ? "blue" : "red"} />
                         {statusChip(ticket.print_status)}
                       </Box>
                       <Typography sx={{ fontSize: 12, color: "#6b7280", mt: 0.5 }}>
@@ -156,6 +152,6 @@ export default function KotReprintDialog({ open, onClose, apiOrderId, zoduId, br
           );
         })}
       </DialogContent>
-    </Dialog>
+    </SidePanel>
   );
 }

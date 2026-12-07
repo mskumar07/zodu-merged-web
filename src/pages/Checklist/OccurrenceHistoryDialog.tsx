@@ -1,9 +1,10 @@
-import { Box, Chip, Dialog, IconButton, Typography } from "@mui/material";
+import { Box, Chip, IconButton, Typography } from "@mui/material";
 import HistoryIcon from "@mui/icons-material/History";
 import CloseIcon from "@mui/icons-material/Close";
 import DataTable, { type ColumnDef } from "@utils/DataTable";
 import LottieLoader from "@components/LottieLoader";
 import type { TaskOccurrence } from "./checklistNewApi";
+import SidePanel from "@components/SidePanel";
 
 interface Props {
   /** The task whose occurrences are listed; null keeps the dialog closed. */
@@ -23,7 +24,7 @@ interface Props {
  */
 export default function OccurrenceHistoryDialog({ task, rows, total, isLoading, hasMore, sentinelRef, columns, onClose }: Props) {
   return (
-    <Dialog
+    <SidePanel
       open={!!task}
       onClose={onClose}
       maxWidth="md"
@@ -52,7 +53,7 @@ export default function OccurrenceHistoryDialog({ task, rows, total, isLoading, 
         </IconButton>
       </Box>
 
-      <Box sx={{ p: 2.5, bgcolor: "#F8FAFC" }}>
+      <Box sx={{ p: 2.5, bgcolor: "#fff" }}>
         {isLoading ? (
           <LottieLoader />
         ) : (
@@ -60,7 +61,7 @@ export default function OccurrenceHistoryDialog({ task, rows, total, isLoading, 
             columns={columns}
             rows={rows}
             rowKey={(occ) => occ.instance_id}
-            maxHeight={420}
+            maxHeight="calc(100vh - 125px)"
             hasNextPage={hasMore}
             loadMoreRef={sentinelRef}
             hideEndNote
@@ -68,6 +69,6 @@ export default function OccurrenceHistoryDialog({ task, rows, total, isLoading, 
           />
         )}
       </Box>
-    </Dialog>
+    </SidePanel>
   );
 }

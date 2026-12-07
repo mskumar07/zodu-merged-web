@@ -8,7 +8,7 @@
 import { memo, useRef } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
-  Dialog, DialogContent, DialogActions,
+  DialogContent, DialogActions,
   Box, Typography, IconButton, Button, Chip, Divider,
   Paper, CircularProgress, Table, TableBody, TableCell,
   TableContainer, TableHead, TableRow, styled,
@@ -24,6 +24,8 @@ import { renderPaginatedInvoicePdf } from "@utils/pdfPagination";
 import { numberToWords } from "@utils/numberToWords";
 import { ReturnPDFTemplate, type ReturnPdfData } from "./ReturnPDFTemplate";
 import { fetchSaleReturnDetail, salesQueryKeys, type RefundStatus, type SaleListReturn } from "./useSaleshistory";
+import SidePanel from "@components/SidePanel";
+import StatusChip from "@components/Common/StatusChip";
 
 interface Props {
   ret:          SaleListReturn;
@@ -33,8 +35,8 @@ interface Props {
 }
 
 // ── Styled helpers (same look as Invoice Details) ─────────────
-const StyledDialog = styled(Dialog)({
-  "& .MuiDialog-paper": { maxWidth: 1100, width: "100%", maxHeight: "92vh", borderRadius: 16, backgroundColor: "#fff" },
+const StyledDialog = styled(SidePanel)({
+  "& .MuiDrawer-paper": { backgroundColor: "#fff" },
 });
 const InfoCard = styled(Paper)({ backgroundColor: "#F8FAFC", padding: "16px 20px", borderRadius: 12, border: "1px solid #E2E8F0", boxShadow: "none" });
 const SectionTitle = styled(Typography)({ fontSize: 10, fontWeight: 700, color: "#94A3B8", textTransform: "uppercase", letterSpacing: "0.12em", marginBottom: 8 });
@@ -196,7 +198,7 @@ function ReturnDetailDialog({ ret, canEdit, onClose, onMarkRefund }: Props) {
           <Chip label={ret.return_id} size="small" sx={{ bgcolor: "rgba(208,2,27,0.08)", color: "#D0021B", fontWeight: 700, fontSize: 11, height: 20, borderRadius: "999px" }} />
           {returnDate && <Typography sx={{ fontSize: 12, fontWeight: 600, color: "#475569" }}>{returnDate}</Typography>}
           {invoiceId && <Chip label={`Invoice ${invoiceId}`} size="small" sx={{ bgcolor: "#F3E8FF", color: "#6B21A8", fontWeight: 700, fontSize: 11, height: 20, borderRadius: "999px" }} />}
-          {chip && <Chip label={chip.label} size="small" sx={{ bgcolor: chip.bg, color: chip.color, fontWeight: 700, fontSize: 10, height: 20, borderRadius: "999px" }} />}
+          {chip && <StatusChip label={chip.label} tone={chip.label === "REFUNDED" ? "green" : chip.label === "ADJUSTED" ? "sky" : chip.label === "PARTIALLY REFUNDED" ? "orange" : "amber"} dot uppercase />}
         </Box>
         <IconButton size="small" onClick={onClose} sx={{ color: "#64748B", "&:hover": { color: "#0F172A" }, width: 32, height: 32 }}>
           <CloseIcon sx={{ fontSize: 18 }} />
@@ -362,7 +364,7 @@ function ReturnDetailDialog({ ret, canEdit, onClose, onMarkRefund }: Props) {
       </div>
 
       {/* Footer */}
-      <DialogActions sx={{ px: 3.5, py: 2, bgcolor: "#F8FAFC", borderTop: "1px solid #E2E8F0", display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 1.5 }}>
+      <DialogActions sx={{ px: 3.5, py: 1, bgcolor: "#fff", borderTop: "1px solid #E2E8F0", display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 1.5 }}>
         <Box>
           {createdText && <Typography sx={{ fontSize: 12, fontWeight: 700, color: "#334155" }}>Created: {createdText}</Typography>}
         </Box>

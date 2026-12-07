@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { closeFromControlsOnly } from "@utils/dialog";
 import {
-  Box, Dialog, DialogContent, DialogTitle,
+  Box, DialogContent, DialogTitle,
   Divider, IconButton, Typography,
 } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
@@ -12,6 +12,7 @@ import ReceiptLongOutlinedIcon from "@mui/icons-material/ReceiptLongOutlined";
 import LottieLoader from "@components/LottieLoader";
 import SuccessToast from "@components/Common/SuccessToast";
 import { useCustomerDetail, getCustomerApiError } from "./useCustomerapi";
+import SidePanel from "@components/SidePanel";
 
 /** Figures that come from the list row — the detail API does not return them. */
 export interface CustomerSalesSummary {
@@ -90,7 +91,7 @@ export default function CustomerViewModal({ open, onClose, custUuid, summary }: 
 
   return (
     <>
-    <Dialog
+    <SidePanel
       open={open}
       onClose={closeFromControlsOnly(onClose)}
       maxWidth="md"
@@ -182,7 +183,7 @@ export default function CustomerViewModal({ open, onClose, custUuid, summary }: 
           </Box>
         )}
       </DialogContent>
-    </Dialog>
+    </SidePanel>
     <SuccessToast message={errorMsg} severity="error" onClose={() => setErrorMsg("")} />
     </>
   );

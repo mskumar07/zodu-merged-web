@@ -6,9 +6,10 @@
  * return ids the same way. Cells follow the parent table's column order (by
  * key) so every value lines up under its own heading.
  */
+import { type ChipTone } from "@utils/softChip";
+import StatusChip from "@components/Common/StatusChip";
 import { memo } from "react";
 import { Avatar, Box, Button, Stack, Typography, TableRow, TableCell, alpha } from "@mui/material";
-import { Circle } from "@mui/icons-material";
 
 // Returns show their exact amount (₹76.95, not ₹77); whole rupees show without decimals (₹299, not ₹299.00).
 const INR_FMT = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", minimumFractionDigits: 0, maximumFractionDigits: 2 });
@@ -29,17 +30,17 @@ interface Props {
 }
 
 const TYPE_BADGE = {
-  SALES_RETURN: { label: "Return", bg: "#FEF2F2", color: "#B91C1C", border: "#FECACA" },
-  CREDIT_NOTE:  { label: "Credit Note",  bg: "#EFF6FF", color: "#1D4ED8", border: "#BFDBFE" },
+  SALES_RETURN: { label: "Return", tone: "red" },
+  CREDIT_NOTE:  { label: "Credit Note", tone: "blue" },
 } as const;
 
 // A return's refund shows the same three payment states as an invoice: Paid / Partial / Not Paid.
 // NA = settled against the invoice balance, so nothing is left to pay out.
-const REFUND_LABEL: Record<RefundStatus, { label: string; color: string }> = {
-  PENDING:  { label: "Not Paid", color: "#C62828" },
-  PARTIAL:  { label: "Partial",  color: "#F57C00" },
-  REFUNDED: { label: "Paid",     color: "#2E7D32" },
-  NA:       { label: "Paid",     color: "#2E7D32" },
+const REFUND_LABEL: Record<RefundStatus, { label: string; tone: ChipTone }> = {
+  PENDING:  { label: "Not Paid", tone: "red" },
+  PARTIAL:  { label: "Partial",  tone: "orange" },
+  REFUNDED: { label: "Paid",     tone: "green" },
+  NA:       { label: "Paid",     tone: "green" },
 };
 
 
@@ -67,9 +68,7 @@ function SaleReturnSubRows({ sale, columnKeys, canEdit, onViewReturn, onViewInvo
             case "sale_id":
               return (
                 <Box>
-                  <Box component="span" sx={{ display: "inline-block", px: 0.6, borderRadius: "4px", fontSize: 9.5, fontWeight: 700, lineHeight: "14px", letterSpacing: "0.02em", bgcolor: badge.bg, color: badge.color, border: `1px solid ${badge.border}` }}>
-                    {badge.label}
-                  </Box>
+                  <StatusChip label={badge.label} tone={badge.tone} size="xs" />
                   <Typography
                     noWrap onClick={() => onViewReturn(r)}
                     sx={{ fontSize: "13px", fontWeight: 600, color: "#1976d2", cursor: "pointer", lineHeight: 1.35, "&:hover": { textDecoration: "underline" } }}
@@ -116,10 +115,7 @@ function SaleReturnSubRows({ sale, columnKeys, canEdit, onViewReturn, onViewInvo
                   {/* Status + the Mark Payment action; paid / still owed have their own columns */}
                   <Box sx={{ display: "flex", alignItems: "center", gap: 1, flexWrap: "nowrap" }}>
                     {refund && (
-                      <Typography sx={{ fontSize: 13, fontWeight: 600, color: refund.color, display: "inline-flex", alignItems: "center", gap: 0.5, minWidth: 70 }}>
-                        <Circle sx={{ fontSize: 8 }} />
-                        {refund.label}
-                      </Typography>
+                      <StatusChip label={refund.label} tone={refund.tone} dot sx={{ fontSize: 13 }} />
                     )}
                     {canPay && (
                       <Button

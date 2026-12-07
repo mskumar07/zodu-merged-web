@@ -5,7 +5,7 @@
  * Everything comes from GET /purchase-returns/:uuid, already totalled by the backend.
  */
 import {
-  Box, Button, Chip, Dialog, DialogActions, DialogContent, DialogTitle, Divider,
+  Box, Button, Chip, DialogActions, DialogContent, DialogTitle, Divider,
   IconButton, Skeleton, Typography,
 } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
@@ -17,6 +17,8 @@ import { closeFromControlsOnly } from "@utils/dialog";
 import type { PurchaseRefundStatus } from "./usePuchaseapi";
 import { usePurchaseReturnDetail, type PurchaseReturnDetail } from "./usePurchaseReturnApi";
 import type { RefundTarget } from "./PurchaseReturnActionDialogs";
+import SidePanel from "@components/SidePanel";
+import StatusChip from "@components/Common/StatusChip";
 
 interface Props {
   returnUuid:   string | null;
@@ -228,7 +230,7 @@ export default function PurchaseReturnDetailDialog({ returnUuid, canEdit, onClos
   };
 
   return (
-    <Dialog
+    <SidePanel
       open={!!returnUuid} onClose={closeFromControlsOnly(onClose)} maxWidth="lg" fullWidth
       PaperProps={{ sx: { borderRadius: 2.5, maxHeight: "92vh", fontFamily: '"Inter", sans-serif' } }}
     >
@@ -244,7 +246,7 @@ export default function PurchaseReturnDetailDialog({ returnUuid, canEdit, onClos
             <>
               <Typography sx={{ fontSize: 13, fontWeight: 700, color: "#D32F2F" }}>{data.return.return_id}</Typography>
               {data.return.return_date_fmt && <Typography sx={{ fontSize: 12, fontWeight: 600, color: "#475569" }}>{data.return.return_date_fmt}</Typography>}
-              {st && <Chip label={st.label} size="small" sx={{ fontSize: 10, fontWeight: 700, height: 20, color: st.color, bgcolor: st.bgcolor, border: `1px solid ${st.border}`, borderRadius: "999px" }} />}
+              {st && <StatusChip label={st.label} tone={st.label === "REFUNDED" ? "green" : st.label === "ADJUSTED" ? "sky" : st.label === "PARTIALLY REFUNDED" ? "orange" : "amber"} dot uppercase />}
               {data.return.return_reason && (
                 <Chip label={`Reason: ${data.return.return_reason}`} size="small" sx={{ fontSize: 11, fontWeight: 600, height: 22, color: "#475569", bgcolor: "#F1F5F9", borderRadius: "999px" }} />
               )}
@@ -285,6 +287,6 @@ export default function PurchaseReturnDetailDialog({ returnUuid, canEdit, onClos
           </Button>
         </Box>
       </DialogActions>
-    </Dialog>
+    </SidePanel>
   );
 }

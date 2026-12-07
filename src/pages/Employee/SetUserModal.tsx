@@ -1,6 +1,6 @@
 import { memo, useCallback, useEffect, useMemo, useState } from "react";
 import {
-  Alert, Box, Button, CircularProgress, Dialog, FormControl, FormHelperText,
+  Alert, Box, Button, CircularProgress, FormControl, FormHelperText,
   IconButton, InputAdornment, MenuItem, Select, TextField, Typography,
 } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
@@ -14,6 +14,7 @@ import SuccessToast from "@components/Common/SuccessToast";
 import { useRoles } from "@pages/auth/Role/useRoleApi";
 import { useSetLoginDetails } from "./useEmployeeApi";
 import { PWD_HINT, PWD_RULES } from "./LoginDetailsSection";
+import SidePanel from "@components/SidePanel";
 
 
 export interface SetUserTarget {
@@ -142,12 +143,12 @@ function SetUserModal({ open, employee, onClose }: Props) {
 
   return (
     <>
-    <Dialog
+    <SidePanel
       open={open} onClose={closeFromControlsOnly(onClose)} maxWidth="xs" fullWidth
       slotProps={{ paper: { sx: { borderRadius: 3, p: 0 } } }}
     >
       {/* Header */}
-      <Box sx={{ display: "flex", alignItems: "flex-start", gap: 1.5, px: 3, pt: 2.5, pb: 2, borderBottom: "1px solid #F1F5F9" }}>
+      <Box sx={{ display: "flex", alignItems: "flex-start", gap: 1.5, px: 3, pt: 1.25, pb: 1.25, borderBottom: "1px solid #F1F5F9" }}>
         <Box sx={{ width: 44, height: 44, borderRadius: "50%", bgcolor: "#FFF1F2", color: "#E11D48",
           display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
           <ManageAccountsOutlinedIcon />
@@ -165,7 +166,8 @@ function SetUserModal({ open, employee, onClose }: Props) {
 
       {/* Body */}
       <Box component="form" noValidate onSubmit={(e) => { e.preventDefault(); handleSubmit(); }}
-        sx={{ px: 3, py: 2.5, display: "flex", flexDirection: "column", gap: 2 }}>
+        sx={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column" }}>
+        <Box sx={{ flex: 1, minHeight: 0, overflowY: "auto", px: 3, py: 2.5, display: "flex", flexDirection: "column", gap: 2 }}>
         {nothingToSet && (
           <Alert severity="info" sx={{ fontSize: 13 }}>
             This employee already has a role and password. Enable the login to let them sign in. Use Edit to change the role or password.
@@ -207,8 +209,10 @@ function SetUserModal({ open, employee, onClose }: Props) {
         </Box>
         </>)}
 
-        {/* Actions */}
-        <Box sx={{ display: "flex", justifyContent: "flex-end", gap: 1.5, pt: 1 }}>
+        </Box>
+
+        {/* Footer */}
+        <Box sx={{ flexShrink: 0, display: "flex", justifyContent: "flex-end", alignItems: "center", gap: 1.5, px: 3, py: 0.75, borderTop: "1px solid #F1F5F9", bgcolor: "#fff", "& .MuiButton-root": { height: 36, py: 0 } }}>
           <Button variant="outlined" onClick={onClose} disabled={save.isPending}
             sx={{ borderColor: "#E5E7EB", color: "#374151", fontWeight: 600, "&:hover": { borderColor: "#9CA3AF" } }}>
             Cancel
@@ -220,7 +224,7 @@ function SetUserModal({ open, employee, onClose }: Props) {
           </Button>
         </Box>
       </Box>
-    </Dialog>
+    </SidePanel>
       <SuccessToast message={toast.message} severity={toast.severity} onClose={() => setToast((t) => ({ ...t, message: "" }))} />
     </>
   );
