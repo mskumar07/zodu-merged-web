@@ -146,7 +146,6 @@ function ExpenseDetailContent({ data }: { data: ExpenseDetail }) {
             <thead>
               <tr>
                 <th style={{ ...TH, textAlign: "left" }}>Item Name</th>
-                <th style={{ ...TH, textAlign: "center" }}>Category</th>
                 <th style={{ ...TH, textAlign: "center" }}>Qty</th>
                 <th style={{ ...TH, textAlign: "right" }}>Price</th>
                 <th style={{ ...TH, textAlign: "right" }}>Subtotal</th>
@@ -156,7 +155,6 @@ function ExpenseDetailContent({ data }: { data: ExpenseDetail }) {
               {data.items.map((item, idx) => (
                 <tr key={item.expense_item_id ?? item.item_id ?? idx}>
                   <td style={{ ...TD, fontWeight: 600, color: "#0F172A" }}>{item.item_name}</td>
-                  <td style={{ ...TD, textAlign: "center", color: "#64748B" }}>{item.category_name || "—"}</td>
                   <td style={{ ...TD, textAlign: "center" }}>
                     {Number(item.qty).toFixed(0)} {item.unit ?? ""}
                   </td>

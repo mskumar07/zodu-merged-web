@@ -56,7 +56,7 @@ export default function StatusChip({ label, tone, dot = false, size = "sm", uppe
       ]}
     >
       {dot && (
-        <Box component="span" sx={{ width: 7, height: 7, borderRadius: "50%", bgcolor: CHIP_TONES[resolved].color, flexShrink: 0 }} />
+        <Box component="span" sx={{ width: 5, height: 5, borderRadius: "50%", bgcolor: CHIP_TONES[resolved].color, flexShrink: 0 }} />
       )}
       {label}
     </Box>

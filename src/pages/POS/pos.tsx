@@ -21,7 +21,7 @@ import {
 import {
   Box, Typography, TextField, Button, IconButton, Table, TableBody,
   TableCell, TableHead, TableRow, TableFooter, Divider, Chip, Paper, InputAdornment,
-  Tooltip, Fade, Badge, DialogTitle, DialogContent, DialogActions,
+  Tooltip, Fade, Badge, Dialog, DialogTitle, DialogContent, DialogActions,
   List, ListItem, ListItemText, ListItemSecondaryAction,
   Select, MenuItem, CircularProgress,
 } from "@mui/material";
@@ -3215,7 +3215,7 @@ console.log("test",serverHolds)
         </SidePanel>
 
         {/* SAVE RESULT DIALOG */}
-        <SidePanel open={!!saveResult?.open} onClose={handleCloseSaveResult} maxWidth={saveResult?.success ? "sm" : "xs"} fullWidth TransitionComponent={Fade}
+        <Dialog open={!!saveResult?.open} onClose={handleCloseSaveResult} maxWidth={saveResult?.success ? "sm" : "xs"} fullWidth TransitionComponent={Fade}
           PaperProps={{ sx: { borderRadius: "20px", boxShadow: "0 24px 70px rgba(0,0,0,0.18)", overflow: "visible" } }}>
           {saveResult?.success ? (
             <>
@@ -3353,7 +3353,7 @@ console.log("test",serverHolds)
               </DialogActions>
             </>
           )}
-        </SidePanel>
+        </Dialog>
 
         {savedPdfData && (
           <Box sx={{ position: "fixed", left: -10000, top: 0, width: 794, pointerEvents: "none", opacity: 0 }}>
