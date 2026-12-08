@@ -67,7 +67,7 @@ const fmtDate = (iso?: string | null) =>
 const todayStr = () => localDateStr();
 const round2 = (v: number) => Math.round(v * 100) / 100;
 
-const GRID = "40px minmax(220px, 1fr) 92px 104px 92px 148px 108px 118px";
+const GRID = "40px minmax(200px, 1fr) 84px 100px 84px 140px 100px 120px";
 const HEAD = { fontSize: 12, fontWeight: 700, color: "#64748B", letterSpacing: "0.02em" } as const;
 
 // ── Line model ────────────────────────────────────────────────
@@ -371,7 +371,7 @@ function Form({ data, ret, editReturn, onClose, notify }: {
         {/* Items */}
         <Box sx={{ border: "1px solid #E2E8F0", borderRadius: "12px", overflow: "hidden" }}>
           <Box sx={{ overflowX: "auto" }}>
-            <Box sx={{ minWidth: 860 }}>
+            <Box sx={{ minWidth: 940 }}>
               <Box sx={{ display: "grid", gridTemplateColumns: GRID, alignItems: "center", px: 1, py: 1.1, bgcolor: "#F8FAFC", borderBottom: "1px solid #E2E8F0" }}>
                 <Checkbox size="small" checked={allSelected} indeterminate={someSelected && !allSelected} disabled={selectable.length === 0} onChange={toggleAll} sx={{ color: "#CBD5E1", "&.Mui-checked, &.MuiCheckbox-indeterminate": { color: ACCENT } }} inputProps={{ "aria-label": "Select all" }} />
                 <Typography sx={HEAD}>Item Details</Typography>
@@ -508,7 +508,7 @@ function Body({ target, onClose, notify }: { target: PurchaseReturnTarget } & Pi
 
 export default function PurchaseReturnDialog({ target, onClose, notify }: Props) {
   return (
-    <SidePanel open={!!target} onClose={onClose} maxWidth="lg" fullWidth
+    <SidePanel open={!!target} onClose={onClose} maxWidth="xl" fullWidth
       PaperProps={{ sx: { borderRadius: "16px", maxHeight: "94vh", display: "flex", flexDirection: "column", overflow: "hidden" } }}>
       {target && <Body key={`${target.purchaseId}:${target.editReturn?.return_uuid ?? "new"}`} target={target} onClose={onClose} notify={notify} />}
     </SidePanel>

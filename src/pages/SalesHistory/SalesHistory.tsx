@@ -363,9 +363,10 @@ export default function SalesHistoryPage() {
     {
       key: "created at",
       label: "Date",
-      width: 100,
+      width: isRestaurant ? 170 : 125,
+      fixed: true,
       render: (sale: Sale) => (
-        <Typography variant="body2" sx={{ fontSize: BODY_FONT_SIZE, color: TABLE_TEXT_COLOR }}>
+        <Typography variant="body2" sx={{ fontSize: BODY_FONT_SIZE, color: TABLE_TEXT_COLOR, whiteSpace: "nowrap" }}>
           {isRestaurant ? sale.created_at_fmt : sale.sale_date_fmt}
         </Typography>
       ),
