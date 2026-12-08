@@ -84,6 +84,7 @@ import InvoiceCopyActions from "@components/Common/InvoiceCopyActions";
 import InsufficientStockDialog, { type InsufficientStockInfo } from "@components/Common/InsufficientStockDialog";
 import { invoiceCopyMark, invoiceCopyTypesForSale } from "@utils/invoiceCopyTypes";
 import { useInvoiceSettingsForSale } from "@hooks/useInvoiceSettingsForSale";
+import { useFreshBranchSettings } from "@hooks/useFreshBranchSettings";
 import { isProformaSaleType, isQuotationSaleType, saleDocumentLabel } from "@utils/saleType";
 import { THERMAL_PRINTABLE_MM, THERMAL_ROLL_MM, printThermalCopies } from "@utils/thermalPrint";
 import { ThermalInvoiceTemplate, type ThermalPaperSize } from "../SalesHistory/ThermalInvoiceTemplate";
@@ -451,6 +452,8 @@ export default function RetailPOS() {
 
 function RetailPOSInner() {
   const dispatch = useAppDispatch();
+  // Invoice Type / template as set now — including a change made on mobile.
+  useFreshBranchSettings(true);
   const queryClient = useQueryClient();
   const zoduId   = useAppSelector(ZoduId);
   const branchId = useAppSelector(BranchId);

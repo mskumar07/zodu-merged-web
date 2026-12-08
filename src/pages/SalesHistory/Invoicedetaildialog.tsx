@@ -4,6 +4,7 @@
 import { useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { useInvoiceSettingsForSale } from "@hooks/useInvoiceSettingsForSale";
+import { useFreshBranchSettings } from "@hooks/useFreshBranchSettings";
 import {
   Dialog, DialogContent, DialogActions,
   Box, Typography, IconButton, Chip, Divider,
@@ -194,6 +195,8 @@ export default function InvoiceDetailsModal({
   open = true, saleId, onClose, isRestaurant = false, isCancelledTab = false,
 }: Props) {
   const navigate = useNavigate();
+  // Invoice Type / template as set now — including a change made on mobile.
+  useFreshBranchSettings(open);
   const pdfRef     = useRef<HTMLDivElement | null>(null);
   const thermalRef = useRef<HTMLDivElement | null>(null);
   const [printPaperSize, setPrintPaperSize] = useState<ThermalPaperSize | null>(null);
