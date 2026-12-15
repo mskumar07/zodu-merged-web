@@ -1,0 +1,24 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="36.6667" height="44" viewBox="0 0 36.6667 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Logo/Icon/Billing">
+<path id="Vector" d="M3.66667 11C3.66667 6.41667 6.41667 3.66667 11 3.66667H25.6667L33 11V33C33 37.5833 30.25 40.3333 25.6667 40.3333H11C6.41667 40.3333 3.66667 37.5833 3.66667 33V11Z" fill="white"/>
+<g id="Group">
+<path id="Vector_2" d="M3.66667 33V11C3.66667 6.41667 6.41667 3.66667 11 3.66667" stroke-width="3.20833" stroke-linecap="round" stroke-linejoin="round" stroke="#2563EB"/>
+<path id="Vector_3" d="M11 3.66667H25.6667L33 11" stroke-width="3.20833" stroke-linecap="round" stroke-linejoin="round" stroke="#E5484D"/>
+<path id="Vector_4" d="M25.6667 4.125V9.16667C25.6667 10.3125 26.3542 11 27.5 11H32.5417" stroke-width="3.20833" stroke-linecap="round" stroke-linejoin="round" stroke="#E5484D"/>
+<path id="Vector_5" d="M33 13.75V33C33 36.6667 31.1667 39.4167 27.5 40.1042" stroke-width="3.20833" stroke-linecap="round" stroke-linejoin="round" stroke="#F59E0B"/>
+<path id="Vector_6" d="M25.6667 40.3333H11C6.875 40.3333 4.125 38.0417 3.66667 34.8333" stroke-width="3.20833" stroke-linecap="round" stroke-linejoin="round" stroke="#0E9F8E"/>
+</g>
+<g id="Group_2">
+<path id="Vector_7" d="M9.625 15.5833H15.125" stroke-width="2.75" stroke-linecap="round" stroke="#2563EB"/>
+<path id="Vector_8" d="M15.125 15.5833H20.1667" stroke-width="2.75" stroke-linecap="round" stroke="#E5484D"/>
+<path id="Vector_9" d="M9.625 21.0833H16.9583" stroke-width="2.75" stroke-linecap="round" stroke="#2563EB"/>
+<path id="Vector_10" d="M16.9583 21.0833H26.5833" stroke-width="2.75" stroke-linecap="round" stroke="#E5484D"/>
+<path id="Vector_11" d="M9.625 25.6667H20.625" stroke-width="2.75" stroke-linecap="round" stroke="#2563EB"/>
+<path id="Vector_12" d="M20.625 25.6667H26.5833" stroke-width="2.75" stroke-linecap="round" stroke="#E5484D"/>
+<path id="Vector_13" d="M9.625 30.25H17.4167" stroke-width="2.75" stroke-linecap="round" stroke="#2563EB"/>
+<path id="Vector_14" d="M9.625 34.8333H15.125" stroke-width="2.75" stroke-linecap="round" stroke="#2563EB"/>
+</g>
+<path id="Vector_15" d="M25.2083 38.0417C28.2459 38.0417 30.7083 35.5792 30.7083 32.5417C30.7083 29.5041 28.2459 27.0417 25.2083 27.0417C22.1708 27.0417 19.7083 29.5041 19.7083 32.5417C19.7083 35.5792 22.1708 38.0417 25.2083 38.0417Z" fill="#0E9F8E"/>
+<path id="Vector_16" d="M22.6875 32.7708L24.5208 34.6042L27.9583 31.1667" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" stroke="white"/>
+</g>
+</svg>

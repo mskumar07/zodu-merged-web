@@ -12,7 +12,9 @@
       "Bash(mv \"module \\(2\\).png\" reports-insights.png)",
       "Bash(mv \"module \\(3\\).png\" multi-location.png)",
       "Bash(mv \"module \\(4\\).png\" mobile-app.png)",
-      "Bash(mv \"module \\(5\\).png\" gst-tax.png)"
+      "Bash(mv \"module \\(5\\).png\" gst-tax.png)",
+      "mcp__claude-in-chrome__tabs_context_mcp",
+      "ClaudeInChromeDomain(localhost:5173)"
     ]
   }
 }
