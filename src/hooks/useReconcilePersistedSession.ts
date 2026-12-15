@@ -15,6 +15,8 @@ import { loadBranchSession, refreshBranchImageLinks } from "@pages/auth/loadBran
 
 /** Signed image links are valid for at least 15 minutes; refresh well before. */
 const IMAGE_LINK_REFRESH_MS = 10 * 60 * 1000;
+/** Coming back to the tab re-reads settings, at most this often. */
+const FOCUS_REFRESH_MIN_GAP_MS = 5 * 1000;
 
 /**
  * Treats the persisted permission fields as an optimistic cache rather than
@@ -129,21 +131,27 @@ export function useReconcilePersistedSession(): ReconciledSession {
     void run();
   }, [dispatch, isAuthenticated, zoduId, branchId, retryToken]);
 
-  // Keep the stored logo / invoice image links fresh: every 10 minutes while
-  // the tab is visible, and as soon as it is shown again after a longer gap.
+  // Keep the stored settings and logo / invoice image links fresh: every 10
+  // minutes while the tab is visible, and whenever it is shown or focused
+  // again — so a settings change made on the mobile app (Invoice Type A4 ↔
+  // thermal, template…) applies as soon as the user comes back to the tab.
   useEffect(() => {
     if (!isAuthenticated || !zoduId || !branchId) return;
     let last = Date.now();
-    const refresh = () => {
-      if (document.visibilityState !== "visible" || Date.now() - last < IMAGE_LINK_REFRESH_MS) return;
+    const run = (minGapMs: number) => {
+      if (document.visibilityState !== "visible" || Date.now() - last < minGapMs) return;
       last = Date.now();
       void refreshBranchImageLinks(dispatch, zoduId, branchId);
     };
-    const timer = window.setInterval(refresh, 60 * 1000);
-    document.addEventListener("visibilitychange", refresh);
+    const onTimer = () => run(IMAGE_LINK_REFRESH_MS);
+    const onReturn = () => run(FOCUS_REFRESH_MIN_GAP_MS);
+    const timer = window.setInterval(onTimer, 60 * 1000);
+    document.addEventListener("visibilitychange", onReturn);
+    window.addEventListener("focus", onReturn);
     return () => {
       window.clearInterval(timer);
-      document.removeEventListener("visibilitychange", refresh);
+      document.removeEventListener("visibilitychange", onReturn);
+      window.removeEventListener("focus", onReturn);
     };
   }, [dispatch, isAuthenticated, zoduId, branchId]);
 

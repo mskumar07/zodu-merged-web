@@ -1,4 +1,4 @@
-import { defineConfig, type Plugin } from "vite";
+import { defineConfig, loadEnv, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 import { execSync } from "node:child_process";
 
@@ -43,7 +43,21 @@ function buildVersionManifest(): Plugin {
 }
 
 // https://vitejs.dev/config/
-export default defineConfig({
+export default defineConfig(({ mode }) => {
+  // Where the dev proxy sends API calls. Defaults to the local backend; set
+  // DEV_API_TARGET (e.g. in .env.uat-proxy.local, `npm run dev:uat`) to work
+  // against UAT. Going through the proxy keeps the API same-origin, so the
+  // refresh cookie is set on localhost and a page reload stays signed in.
+  const env = loadEnv(mode, process.cwd(), "");
+  const target = env.DEV_API_TARGET || "http://localhost:5001";
+  const api = {
+    target,
+    changeOrigin: true,
+    // Drop the API's cookie domain so the browser keeps it for localhost.
+    cookieDomainRewrite: "",
+  };
+
+  return {
   plugins: [react(), buildVersionManifest()],
   define: {
     __BUILD_ID__: JSON.stringify(BUILD_ID),
@@ -53,12 +67,12 @@ export default defineConfig({
     port: 5173,
     strictPort: true,
     proxy: {
-      '/auth':       { target: 'http://localhost:5001', changeOrigin: true },
-      '/retail':     { target: 'http://localhost:5001', changeOrigin: true },
-      '^/restaurant/': { target: 'http://localhost:5001', changeOrigin: true },
+      '/auth':       api,
+      '/retail':     api,
+      '^/restaurant/': api,
       // Anchored like /restaurant/: a bare '/employee' prefix also caught the
       // /employee-management page and sent it to the API (404).
-      '^/employee/': { target: 'http://localhost:5001', changeOrigin: true },
+      '^/employee/': api,
     },
   },
   preview: { port: 5173, strictPort: true },
@@ -77,4 +91,5 @@ export default defineConfig({
       "@Services": "/src/Services", // Z-T71
     },
   },
+  };
 });

@@ -215,7 +215,8 @@ function Section({ title, subtitle, children }: SectionProps) {
 const TEMPLATE_TYPES = [
   { value: "2", label: "2 inch Thermal Printer", caption: "48 mm width", icon: <LocalPrintshopOutlinedIcon fontSize="small" /> },
   { value: "3", label: "3 inch Thermal Printer", caption: "72 mm width", icon: <LocalPrintshopOutlinedIcon fontSize="small" /> },
-  { value: "5", label: "5 inch Thermal Printer", caption: "120 mm width", icon: <LocalPrintshopOutlinedIcon fontSize="small" /> },
+  // 5 Inch hidden for now; saved "5 Inch" settings still load and print.
+  // { value: "5", label: "5 inch Thermal Printer", caption: "120 mm width", icon: <LocalPrintshopOutlinedIcon fontSize="small" /> },
 ];
 
 function ImageUploadSlot({

@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:uat": "vite --mode uat-proxy",
     "build": "vite build",
     "build:uat": "vite build --mode uat",
     "build:prod": "vite build --mode production",
