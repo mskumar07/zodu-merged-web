@@ -18,7 +18,7 @@ import {
   Laptop, Menu as MenuIcon, Package, Pill, Plane, Printer, Receipt, Shield, ShieldCheck,
   Shirt, ShoppingBag, Sofa, Sprout, Star, Truck, Users, Utensils, Wine, X, Zap,
   BadgePercent, Barcode, Boxes, Calculator, CalendarCheck, ClipboardList, Coins, CreditCard, FileText,
-  IndianRupee, PieChart, ScanLine, Smartphone, Sparkles, Store, Tag, TrendingUp, TriangleAlert, Wallet,
+  IndianRupee, PieChart, MapPin, ShoppingCart, RefreshCw, Pause, Play, ChevronLeft, ChevronRight, MessageCircle, Clock, ListChecks, MonitorSmartphone, ScanLine, Smartphone, Sparkles, Store, Tag, TrendingUp, TriangleAlert, Wallet,
   type LucideIcon,
 } from "lucide-react";
 
@@ -32,11 +32,7 @@ import {
 } from "./landingUi";
 import QRCode from "react-qr-code";
 import { PhoneMock } from "./landingPhone";
-import {
-  REVEAL_TRANSITION, billingPattern, dotPattern, gridPattern, hatchPattern, landingGlobalCss, observeReveals, reveal,
-} from "./landingMotion";
-
-import heroDevices from "../../assets/Landingpage/new-theme/hero-devices.png";
+import { FEATURE_SCREENS, SCREEN_BODY_H, SCREEN_W, type FeatureScreenKey } from "./featureScreens";
 import artPosBilling from "../../assets/Landingpage/new-theme/art-pos-billing.svg?raw";
 import artGstBg from "../../assets/Landingpage/new-theme/art-gst-bg.svg?raw";
 import artGstFg from "../../assets/Landingpage/new-theme/art-gst-fg.svg?raw";
@@ -50,6 +46,11 @@ import artAttendance from "../../assets/Landingpage/new-theme/art-attendance.svg
 import artAnalytics from "../../assets/Landingpage/new-theme/art-analytics.svg?raw";
 import artChecklist from "../../assets/Landingpage/new-theme/art-checklist.svg?raw";
 import artMultiDevice from "../../assets/Landingpage/new-theme/art-multi-device.svg?raw";
+import {
+  REVEAL_TRANSITION, billingPattern, dotPattern, gridPattern, landingGlobalCss, observeReveals, reveal,
+} from "./landingMotion";
+
+import heroDevices from "../../assets/Landingpage/new-theme/hero-devices.png";
 import wordmarkLarge from "../../assets/Landingpage/new-theme/logo-wordmark-lg.svg";
 import wordmarkFooter from "../../assets/Landingpage/new-theme/logo-wordmark-footer.svg";
 import patternDots from "../../assets/Landingpage/new-theme/pattern-dots.svg";
@@ -536,152 +537,312 @@ function Hero() {
   );
 }
 
-// ── What Zodu does for you (bento) ───────────────────────────────────────────
+// ── What Zodu does for you ───────────────────────────────────────────────────
+// Title centred on top, then two columns. Left: a player that shows the selected module's web screen (drawn in
+// featureScreens.tsx), with a pause button, one progress segment per module and a counter. Right: the module's
+// illustration and what it does. It plays by itself; the pause button or hovering the section stops it.
+// The segments, the ‹ › buttons, ←/→ and a swipe on the screen move it.
 
-/** `art` draws the card illustration in the card's tone. */
-type Feature = { title: string; tone: Tone; wide?: boolean; art: (tone: Tone) => React.ReactNode; desc: string; points: string[] };
+type FeaturePoint = { icon: LucideIcon; title: string; note: string };
+type Feature = {
+  title: string; tone: Tone; icon: LucideIcon; screen: FeatureScreenKey; art: string;
+  headline: string; desc: string; points: FeaturePoint[]; links: FeatureScreenKey[];
+};
 
-/** Each illustration SVG is drawn in one brand colour; swap it for the card's tone so neighbouring cards differ. */
+/** Each illustration SVG is drawn in one brand colour; swap it for the module's tone. */
 const ART_HEX: Record<Tone, string> = { coral: "#E5484D", blue: "#2563EB", amber: "#F59E0B", teal: "#0E9F8E" };
 const ART_SOURCE_HEX = /#(?:E5484D|2563EB|F59E0B|0E9F8E)/gi;
 const tintedArt = (svg: string, tone: Tone) => `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg.replace(ART_SOURCE_HEX, ART_HEX[tone]))}`;
 
-/** Composite GST illustration, rebuilt from its Figma layers (192×96). */
-function GstArt({ tone }: { tone: Tone }) {
-  return (
-    <Box sx={{ position: "relative", width: "100%", height: "100%", overflow: "hidden" }}>
-      <Box component="img" src={tintedArt(artGstBg, tone)} alt="" sx={{ position: "absolute", top: "6.67%", right: "18.33%", bottom: "3.33%", left: "20%", width: "61.67%", height: "90%" }} />
-      <Box sx={{ position: "absolute", top: "13.33%", right: "25.82%", bottom: "13.33%", left: "30.83%" }}>
-        <Box component="img" src={tintedArt(artGstFg, tone)} alt="" sx={{ position: "absolute", top: "-1.02%", right: "-0.84%", bottom: "-1.02%", left: "-0.87%", width: "101.71%", height: "102.04%" }} />
-      </Box>
-      <Box component="span" sx={{ position: "absolute", left: "53.96%", top: "21.67%", fontFamily: FONT, fontWeight: 600, fontSize: 9, lineHeight: "15.75px", letterSpacing: "0.32px", color: C.white }}>
-        GST
-      </Box>
-    </Box>
-  );
-}
-
-/** Every illustration fills the same 2:1 box (sized by FeatureCard) so all cards show the art at one size. */
-const art = (svg: string) => (tone: Tone) => (
-  <Box component="img" src={tintedArt(svg, tone)} alt="" sx={{ display: "block", width: "100%", height: "100%" }} />
-);
-
-const FEATURE_ROWS: Feature[][] = [
-  [
-    { title: "Invoice / POS Billing", tone: "coral", wide: true, art: art(artPosBilling), desc: "Fast, simple billing for every business.", points: ["Barcode scanning", "GST invoices in seconds"] },
-    { title: "GST & Reports", tone: "blue", art: (tone) => <GstArt tone={tone} />, desc: "GST-ready invoices and tax reports, generated for you.", points: ["Tax summaries", "Filing-ready"] },
-    { title: "Inventory Management", tone: "amber", art: art(artInventory), desc: "Know exactly what's in stock, in real time.", points: ["Stock alerts", "Live stock"] },
-  ],
-  [
-    { title: "Multi-Location", tone: "teal", art: art(artMultiLocation), desc: "Run every branch from a single account.", points: ["Branch stock", "One dashboard"] },
-    { title: "Payments & Reminders", tone: "amber", wide: true, art: art(artPayments), desc: "Collect dues faster with automatic reminders.", points: ["Due tracking", "Payment reminders"] },
-    { title: "Purchase Management", tone: "coral", art: art(artPurchase), desc: "Record purchases and keep suppliers organised.", points: ["Purchases", "Suppliers"] },
-  ],
-  [
-    { title: "Expense Management", tone: "coral", art: art(artExpense), desc: "Log every business expense in one place.", points: ["Categories", "Monthly totals"] },
-    { title: "Customer Management", tone: "teal", art: art(artCustomer), desc: "Know your customers and keep them coming back.", points: ["Ledger", "Loyalty points"] },
-    { title: "Employee / Attendance Management", tone: "blue", wide: true, art: art(artAttendance), desc: "Track attendance, shifts and payroll with ease.", points: ["Daily attendance", "Payroll"] },
-  ],
-  [
-    { title: "Analytics & Reports", tone: "blue", wide: true, art: art(artAnalytics), desc: "See sales, profit and trends at a glance.", points: ["Sales reports", "Profit insights"] },
-    { title: "Checklist", tone: "amber", art: art(artChecklist), desc: "Daily checklists that keep your team on track.", points: ["Daily tasks", "Team tasks"] },
-    { title: "Multi-device Sync", tone: "teal", art: art(artMultiDevice), desc: "Your data stays in sync on mobile, tablet and desktop.", points: ["Real-time sync", "Any device"] },
-  ],
-];
-
-const SHORT_SCREEN = "@media (max-height: 820px)";
-
-function FeatureCard({ f, index }: { f: Feature; index: number }) {
-  const tone = TONE[f.tone];
-  return (
-    <Box
-      component="article"
-      {...reveal(index % 3)}
-      sx={(t) => ({
-        position: "relative",
-        display: "flex",
-        flexDirection: "row",
-        alignItems: "flex-start",
-        gap: { xs: "12px", sm: "16px" },
-        minHeight: { xs: 0, sm: 168 },
-        minWidth: 0,
-        p: { xs: "18px 20px", sm: "20px 22px" },
-        bgcolor: C.white,
-        border: `1px solid ${C.border}`,
-        borderRadius: "16px",
-        overflow: "hidden",
-        transition: `${REVEAL_TRANSITION}, box-shadow .25s ease, border-color .25s`,
-        "&:hover": { boxShadow: SHADOW_ELEVATED, borderColor: `${tone.fg}40` },
-        // All lg-only rules live here: a responsive { lg } value would share this media key and be overwritten.
-        [t.breakpoints.up("lg")]: {
-          flex: `${f.wide ? 476 : 346} 1 0`,
-          minHeight: 0,
-          padding: "16px 20px",
-          // Height comes from the grid row (the section fits the screen); the card is a size container for the query below.
-          containerType: "size",
-        },
-      })}
-    >
-      {/* Text column takes whatever the art leaves, so it never runs under the illustration. */}
-      <Box sx={{ position: "relative", flex: "1 1 0", minWidth: 0, display: "flex", flexDirection: "column", gap: "6px" }}>
-        <Typography
-          component="h3"
-          sx={{
-            m: 0,
-            fontFamily: FONT,
-            fontWeight: 700,
-            fontSize: { xs: 16, sm: 18, lg: 17 },
-            lineHeight: { xs: "22px", sm: "24px", lg: "22px" },
-            letterSpacing: "-0.2px",
-            color: C.navy900,
-          }}
-        >
-          {f.title}
-        </Typography>
-        <Box
-          className="feature-more"
-          sx={{
-            display: "flex",
-            flexDirection: "column",
-            gap: "6px",
-          }}
-        >
-          <Typography
-            className="feature-desc"
-            sx={{
-              fontFamily: FONT,
-              fontSize: 13,
-              lineHeight: "19px",
-              color: C.ink600,
-              WebkitBoxOrient: "vertical",
-            }}
-          >
-            {f.desc}
-          </Typography>
+/** The module's illustration in a 2:1 box (192×96 artwork). GST is built from two layers plus its label. */
+function FeatureArt({ feature }: { feature: Feature }) {
+  const { tone } = feature;
+  if (feature.art === "gst") {
+    return (
+      <Box sx={{ position: "relative", width: "100%", height: "100%", overflow: "hidden", containerType: "inline-size" }}>
+        <Box component="img" src={tintedArt(artGstBg, tone)} alt="" sx={{ position: "absolute", top: "6.67%", left: "20%", width: "61.67%", height: "90%" }} />
+        <Box sx={{ position: "absolute", top: "13.33%", right: "25.82%", bottom: "13.33%", left: "30.83%" }}>
+          <Box component="img" src={tintedArt(artGstFg, tone)} alt="" sx={{ position: "absolute", top: "-1.02%", left: "-0.87%", width: "101.71%", height: "102.04%" }} />
+        </Box>
+        <Box component="span" sx={{ position: "absolute", left: "53.96%", top: "21.67%", fontFamily: FONT, fontWeight: 600, fontSize: "4.7cqw", lineHeight: 1.75, letterSpacing: "0.03em", color: C.white }}>
+          GST
         </Box>
       </Box>
-
-      {/* Same 2:1 box on every card. lg+: scales with the card (size container) so it fits narrow and short cards. */}
-      <Box
-        className="feature-art"
-        aria-hidden
-        sx={(t) => ({
-          flex: "0 0 auto",
-          aspectRatio: "2 / 1",
-          width: { xs: 120, sm: 180, md: 160 },
-          [t.breakpoints.up("lg")]: {
-            width: "min(38cqw, calc((100cqh - 32px) * 2), 214px)",
-          },
-        })}
-      >
-        {f.art(f.tone)}
-      </Box>
-
-    </Box>
-  );
+    );
+  }
+  return <Box component="img" src={tintedArt(feature.art, tone)} alt="" sx={{ display: "block", width: "100%", height: "100%" }} />;
 }
 
+const FEATURES: Feature[] = [
+  { title: "Invoice / POS Billing", tone: "coral", icon: Receipt, screen: "pos", art: artPosBilling,
+    headline: "Bill fast, even when the queue is long.",
+    desc: "Scan or search an item and the bill adds up with GST already applied. Print it or send it, and the next customer is up.",
+    points: [
+      { icon: ScanLine, title: "Barcode scanning", note: "Scan a code and the item is on the bill." },
+      { icon: BadgePercent, title: "GST on every line", note: "The right tax rate, worked out for you." },
+      { icon: Printer, title: "Print or share", note: "Hand over a printed bill or send it on WhatsApp." },
+    ],
+    links: ["inventory", "gst", "customers"] },
+  { title: "GST & Reports", tone: "blue", icon: BadgePercent, screen: "gst", art: "gst",
+    headline: "Tax time, without the month-end rush.",
+    desc: "Every bill you make is already GST-ready, so your tax summary builds up as you sell, not when the deadline is close.",
+    points: [
+      { icon: FileText, title: "GST-ready invoices", note: "Your GSTIN and the tax split on every bill." },
+      { icon: ChartColumn, title: "Monthly summaries", note: "Output GST, input GST and what you owe." },
+      { icon: CalendarCheck, title: "Filing status", note: "See which returns are filed and what is due next." },
+    ],
+    links: ["pos", "purchase", "analytics"] },
+  { title: "Customer Management", tone: "teal", icon: Users, screen: "customers", art: artCustomer,
+    headline: "Know who keeps coming back.",
+    desc: "Every bill is saved to the customer, so you know what they buy, how often they visit and what they still owe.",
+    points: [
+      { icon: Users, title: "Customer profiles", note: "Phone, visits and total spend in one place." },
+      { icon: Star, title: "Loyalty points", note: "Reward your regulars on every bill." },
+      { icon: IndianRupee, title: "Credit ledger", note: "See who owes what, and since when." },
+    ],
+    links: ["pos", "payments", "analytics"] },
+  { title: "Payments & Reminders", tone: "amber", icon: CreditCard, screen: "payments", art: artPayments,
+    headline: "Collect dues without the awkward calls.",
+    desc: "Every pending amount sits in one list, sorted by how late it is. Send a polite reminder in one tap.",
+    points: [
+      { icon: ClipboardList, title: "Every due in one list", note: "Sorted by who is most overdue." },
+      { icon: MessageCircle, title: "Reminders on WhatsApp", note: "One tap, and the customer gets a nudge." },
+      { icon: IndianRupee, title: "Track collections", note: "See what came in this week." },
+    ],
+    links: ["customers", "pos", "analytics"] },
+  { title: "Inventory Management", tone: "amber", icon: Boxes, screen: "inventory", art: artInventory,
+    headline: "Never run out of stock by surprise.",
+    desc: "Stock goes down as you sell and up as you buy, so the number on screen is the number on the shelf.",
+    points: [
+      { icon: Boxes, title: "Live stock", note: "Updated with every bill and every purchase." },
+      { icon: TriangleAlert, title: "Low-stock alerts", note: "Know what to reorder before it runs out." },
+      { icon: Barcode, title: "Barcode-ready items", note: "Add an item once, scan it every time after." },
+    ],
+    links: ["pos", "purchase", "locations"] },
+  { title: "Purchase Management", tone: "coral", icon: ShoppingCart, screen: "purchase", art: artPurchase,
+    headline: "Stay on top of every supplier.",
+    desc: "Record what you buy and from whom. Stock updates on its own, and you always know what you owe.",
+    points: [
+      { icon: FileText, title: "Purchase orders", note: "Raise a PO and mark it received on delivery." },
+      { icon: Truck, title: "Supplier list", note: "Contacts and order history for each supplier." },
+      { icon: IndianRupee, title: "Supplier dues", note: "See what you owe, and to whom." },
+    ],
+    links: ["inventory", "gst", "expense"] },
+  { title: "Multi-Location", tone: "teal", icon: MapPin, screen: "locations", art: artMultiLocation,
+    headline: "Every branch, on one screen.",
+    desc: "Run all your shops from one account and compare today's sales branch by branch, without making a single call.",
+    points: [
+      { icon: Building2, title: "Branch-wise sales", note: "See how each branch is doing today." },
+      { icon: Boxes, title: "Branch-wise stock", note: "Know which branch has what." },
+      { icon: Users, title: "Staff by branch", note: "Each branch with its own team and logins." },
+    ],
+    links: ["analytics", "inventory", "attendance"] },
+  { title: "Expense Management", tone: "coral", icon: Wallet, screen: "expense", art: artExpense,
+    headline: "Know where the money goes.",
+    desc: "Log rent, salaries, electricity and the daily tea in one place, and see the month's spend at a glance.",
+    points: [
+      { icon: Wallet, title: "Quick entry", note: "Add an expense in a few taps." },
+      { icon: PieChart, title: "Clear categories", note: "Rent, salaries and bills, kept apart." },
+      { icon: CalendarCheck, title: "Monthly totals", note: "Compare this month with the last." },
+    ],
+    links: ["analytics", "purchase", "attendance"] },
+  { title: "Analytics & Reports", tone: "blue", icon: TrendingUp, screen: "analytics", art: artAnalytics,
+    headline: "See what's working, at a glance.",
+    desc: "Sales, profit and trends for any day, any month or any branch, without building a spreadsheet.",
+    points: [
+      { icon: TrendingUp, title: "Sales trends", note: "Spot your best days and slow weeks." },
+      { icon: Coins, title: "Profit insights", note: "Sales minus costs, worked out for you." },
+      { icon: ChartColumn, title: "Branch comparison", note: "Put your branches side by side." },
+    ],
+    links: ["pos", "expense", "locations"] },
+  { title: "Employee / Attendance", tone: "blue", icon: CalendarCheck, screen: "attendance", art: artAttendance,
+    headline: "Your team's day, sorted.",
+    desc: "Staff check in, shifts and leave are tracked, and payroll is ready at month end, right next to your billing.",
+    points: [
+      { icon: Clock, title: "Daily attendance", note: "Who is in, who is late, who is on leave." },
+      { icon: CalendarCheck, title: "Shifts & leave", note: "Plan shifts and approve leave in one place." },
+      { icon: IndianRupee, title: "Payroll", note: "Salaries worked out from attendance." },
+    ],
+    links: ["checklist", "locations", "expense"] },
+  { title: "Checklist", tone: "amber", icon: ClipboardList, screen: "checklist", art: artChecklist,
+    headline: "Open and close the same way, every day.",
+    desc: "Turn your daily routine into a checklist the team ticks off, so nothing is forgotten on a busy day.",
+    points: [
+      { icon: ListChecks, title: "Daily checklists", note: "Opening, closing and everything between." },
+      { icon: Users, title: "Assign to staff", note: "Everyone knows what is theirs to do." },
+      { icon: Check, title: "See what's done", note: "Track progress through the day." },
+    ],
+    links: ["attendance", "locations", "inventory"] },
+  { title: "Multi-device Sync", tone: "teal", icon: RefreshCw, screen: "sync", art: artMultiDevice,
+    headline: "Bill on one device, see it on all.",
+    desc: "A bill made at the counter shows up on your phone in seconds. Work on desktop, tablet or mobile, whichever is closest.",
+    points: [
+      { icon: MonitorSmartphone, title: "Desktop, tablet, mobile", note: "The same data on every screen." },
+      { icon: RefreshCw, title: "Real-time sync", note: "Changes show up as they happen." },
+      { icon: Cloud, title: "Works offline", note: "Keep billing; it syncs when you're back online." },
+    ],
+    links: ["pos", "locations", "analytics"] },
+];
+const FEATURE_COUNT = FEATURES.length;
+/** Short module names for the "Works with" shortcuts. */
+const SHORT_NAME: Record<FeatureScreenKey, string> = {
+  pos: "Billing", gst: "GST", customers: "Customers", payments: "Payments", inventory: "Inventory", purchase: "Purchases",
+  locations: "Branches", expense: "Expenses", analytics: "Reports", attendance: "Attendance", checklist: "Checklist", sync: "Sync",
+};
+const PLAY_INTERVAL = 4500;
+/** Brighter takes on each tone, for the screen's border and the progress fill. */
+const NEON: Record<Tone, string> = { blue: "#3b7bff", teal: "#12c2ad", amber: "#f59e0b", coral: "#ef4f55" };
+
+function useStageSize() {
+  const ref = React.useRef<HTMLDivElement>(null);
+  const [size, setSize] = useState({ width: 640, vw: 1440, vh: 900 });
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const update = () => setSize({ width: el.clientWidth, vw: window.innerWidth, vh: window.innerHeight });
+    const ro = new ResizeObserver(update);
+    ro.observe(el);
+    window.addEventListener("resize", update);
+    update();
+    return () => { ro.disconnect(); window.removeEventListener("resize", update); };
+  }, []);
+  return { ref, ...size };
+}
+
+function useReducedMotionPref() {
+  const [reduced, setReduced] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const on = () => setReduced(mq.matches);
+    on();
+    mq.addEventListener("change", on);
+    return () => mq.removeEventListener("change", on);
+  }, []);
+  return reduced;
+}
+
+
+// Previous left-side view (single screen in a player panel), kept for reference. The gallery side view below
+// replaced it; to switch back, paste this back into WhatZoduDoes in place of the gallery block (it also needs
+// Browser and SCREEN_BAR_H imported from ./featureScreens, SCREEN_H = SCREEN_BAR_H + SCREEN_BODY_H and STAGE_PAD = 20).
+//           {/* ── Left: the module's screen, played like a short demo ── */}
+//           <Box {...reveal(1)} sx={{ minWidth: 0 }}>
+//             <Box sx={{ bgcolor: C.white, border: `1px solid ${C.border}`, borderRadius: "24px", p: { xs: "10px", sm: "12px" },
+//               boxShadow: "0 1px 2px rgba(11,27,63,.05), 0 24px 48px -32px rgba(11,27,63,.25)" }}>
+//               {/* Header: which module, and an honest note that the numbers are examples. */}
+//               <Box sx={{ display: "flex", alignItems: "center", gap: "10px", px: "6px", pb: "10px", pt: "2px", minHeight: 40 }}>
+//                 <Box key={active} sx={{ display: "flex", alignItems: "center", gap: "10px", minWidth: 0, animation: fade }}>
+//                   <Box sx={{ width: 28, height: 28, borderRadius: "8px", bgcolor: tone.bg, display: "grid", placeItems: "center", flexShrink: 0 }}>
+//                     <CurrentIcon size={15} color={tone.fg} strokeWidth={2} aria-hidden />
+//                   </Box>
+//                   <Typography noWrap sx={{ fontFamily: FONT, fontSize: 15, fontWeight: 600, color: C.navy900 }}>{current.title}</Typography>
+//                 </Box>
+//                 <Box sx={{ ml: "auto", px: "10px", py: "4px", borderRadius: 99, bgcolor: "#eef1f6", fontFamily: FONT, fontSize: 12, fontWeight: 500, color: C.ink600, whiteSpace: "nowrap", flexShrink: 0 }}>
+//                   Sample data
+//                 </Box>
+//               </Box>
+//
+//               {/* Stage: plain light background, the screen inside with a border in the module's colour. */}
+//               <Box
+//                 ref={stageRef}
+//                 aria-hidden
+//                 onTouchStart={(e) => { swipeX.current = e.touches[0].clientX; }}
+//                 onTouchEnd={(e) => {
+//                   if (swipeX.current === null) return;
+//                   const dx = e.changedTouches[0].clientX - swipeX.current;
+//                   if (Math.abs(dx) > 40) go(active + (dx < 0 ? 1 : -1));
+//                   swipeX.current = null;
+//                 }}
+//                 sx={{ position: "relative", height: stageH, borderRadius: "16px", overflow: "hidden", bgcolor: "#f3f5f9", border: `1px solid ${C.border}` }}
+//               >
+//                 <Box key={active} sx={{ position: "absolute", top: stagePad, left: "50%", width: SCREEN_W * scale, ml: `${(-SCREEN_W * scale) / 2}px`, animation: fade }}>
+//                   <Box sx={{ width: SCREEN_W, transform: `scale(${scale})`, transformOrigin: "top left", borderRadius: "14px",
+//                     boxShadow: `0 0 0 ${1.5 / scale}px ${neon}`, pointerEvents: "none" }}>
+//                     <Browser url={url}><Screen /></Browser>
+//                   </Box>
+//                 </Box>
+//               </Box>
+//
+//               {/* Player bar: pause/play, one segment per module, counter. */}
+//               <Box sx={{ display: "flex", alignItems: "center", gap: { xs: "10px", sm: "14px" }, px: "4px", pt: "12px", pb: "2px" }}>
+//                 <ButtonBase
+//                   aria-label={stopped ? "Play" : "Pause"}
+//                   onClick={() => setStopped((s) => !s)}
+//                   disabled={reduced}
+//                   sx={{ width: 36, height: 36, borderRadius: "10px", border: `1px solid ${C.border}`, bgcolor: C.white, flexShrink: 0,
+//                     boxShadow: "0 1px 2px rgba(11,27,63,.06)", transition: "border-color .2s", "&:hover": { borderColor: C.navy900 },
+//                     "&.Mui-disabled": { opacity: 0.4 } }}
+//                 >
+//                   {playing ? <Pause size={15} color={C.navy900} fill={C.navy900} aria-hidden /> : <Play size={15} color={C.navy900} fill={C.navy900} aria-hidden />}
+//                 </ButtonBase>
+//                 <Box sx={{ flex: 1, display: "flex", alignItems: "center", gap: "4px", minWidth: 0 }}>
+//                   {FEATURES.map((f, i) => {
+//                     const on = i === active;
+//                     return (
+//                       <ButtonBase key={f.title} aria-label={`Show ${f.title}`} aria-current={on ? "true" : undefined} onClick={() => go(i)}
+//                         sx={{ flex: 1, minWidth: 0, py: "10px", borderRadius: 2, "&:hover > span": { bgcolor: on ? undefined : "rgba(11,27,63,.22)" } }}>
+//                         <Box component="span" sx={{ position: "relative", display: "block", width: "100%", height: 4, borderRadius: 99, overflow: "hidden",
+//                           bgcolor: i < active ? C.navy900 : "rgba(11,27,63,.12)", transition: "background-color .2s" }}>
+//                           {on && (
+//                             <Box component="span" key={active} sx={{ position: "absolute", inset: 0, bgcolor: neon, transformOrigin: "left",
+//                               transform: playing ? "scaleX(0)" : "none",
+//                               animation: playing ? `zfTimer ${PLAY_INTERVAL}ms linear forwards` : "none", animationPlayState: paused ? "paused" : "running",
+//                               "@keyframes zfTimer": { from: { transform: "scaleX(0)" }, to: { transform: "scaleX(1)" } } }} />
+//                           )}
+//                         </Box>
+//                       </ButtonBase>
+//                     );
+//                   })}
+//                 </Box>
+//                 <Box sx={{ display: "flex", alignItems: "center", gap: "2px", flexShrink: 0 }}>
+//                   <ButtonBase aria-label="Previous module" onClick={() => go(active - 1)} sx={moduleArrowSx}><ChevronLeft size={18} color={C.navy900} /></ButtonBase>
+//                   <Typography aria-hidden sx={{ minWidth: 44, textAlign: "center", fontFamily: FONT, fontSize: 13, fontWeight: 600, color: C.ink600, fontVariantNumeric: "tabular-nums" }}>
+//                     <Box component="span" sx={{ color: C.navy900 }}>{active + 1}</Box> / {FEATURE_COUNT}
+//                   </Typography>
+//                   <ButtonBase aria-label="Next module" onClick={() => go(active + 1)} sx={moduleArrowSx}><ChevronRight size={18} color={C.navy900} /></ButtonBase>
+//                 </Box>
+//               </Box>
+//             </Box>
+//           </Box>
+
 function WhatZoduDoes() {
+  const [active, setActive] = useState(0);
+  const [hovered, setHovered] = useState(false);
+  const [stopped, setStopped] = useState(false);
+  const reduced = useReducedMotionPref();
+  const { ref: stageRef, width: stageW, vw, vh } = useStageSize();
+  const swipeX = React.useRef<number | null>(null);
+
+  const playing = !stopped && !reduced;
+  const paused = !playing || hovered;
+  useEffect(() => {
+    if (paused) return;
+    const id = window.setTimeout(() => setActive((a) => (a + 1) % FEATURE_COUNT), PLAY_INTERVAL);
+    return () => window.clearTimeout(id);
+  }, [active, paused]);
+
+  const go = (i: number) => setActive(((i % FEATURE_COUNT) + FEATURE_COUNT) % FEATURE_COUNT);
+  const current = FEATURES[active];
+  const tone = TONE[current.tone];
+  const neon = NEON[current.tone];
+
+  // Gallery: the front card takes the column's width minus two peeks on the left for the waiting cards.
+  // The screen fills the card; on desktop it is also held to the screen height so the section fits.
+  // Each card is just the web page (no browser frame, no padding). The waiting cards use the room on the left:
+  // the wider the column is than the front card, the more of them shows.
+  // Phones keep only a sliver of the waiting cards so the front screen stays as large as possible;
+  // tablets, where the gallery spans the full width, stop growing it at 1.3× so it doesn't swamp the page.
+  const minPeek = stageW < 520 ? 10 : stageW < 760 ? 40 : 80;
+  let scale = (stageW - minPeek * 2) / SCREEN_W;
+  if (vw >= 1200) scale = Math.min(scale, (vh - NAV_HEIGHT - 250) / SCREEN_BODY_H);
+  else scale = Math.min(scale, 1.3);
+  scale = Math.max(0.3, scale);
+  const cardW = Math.round(SCREEN_W * scale);
+  const cardH = Math.round(SCREEN_BODY_H * scale);
+  const peek = Math.round(Math.min(150, Math.max(minPeek, (stageW - cardW) / 2)));
+  const shift = Math.max(0, stageW - cardW - peek * 2);
+  const fade = reduced ? "none" : "zfIn .3s ease-out both";
+
   return (
     <Box
       component="section"
@@ -690,64 +851,201 @@ function WhatZoduDoes() {
       sx={(t) => ({
         ...sectionSx,
         bgcolor: C.bgSubtle,
-        py: { xs: 7, md: 8 },
-        // Desktop: the whole section fits one screen below the navbar; cards share the height.
-        [t.breakpoints.up("lg")]: {
-          py: "32px",
-          minHeight: `calc(100dvh - ${NAV_HEIGHT}px)`,
-          display: "flex",
-          flexDirection: "column",
-          // Short laptop screens: tighter spacing and a smaller heading so everything stays on one screen.
-          [SHORT_SCREEN]: { py: "16px", "& h2": { fontSize: 30, lineHeight: "36px" } },
-        },
+        py: { xs: 6, md: 9 },
+        overflowX: "clip",
+        "@keyframes zfIn": { from: { opacity: 0, transform: "translateY(8px)" }, to: { opacity: 1, transform: "none" } },
+        // Desktop: the whole section fits one screen below the navbar.
+        [t.breakpoints.up("lg")]: { py: "32px", minHeight: `calc(100dvh - ${NAV_HEIGHT}px)`, display: "flex", flexDirection: "column", justifyContent: "center" },
       })}
     >
-      <PatternLayer image={billingPattern(C.navy900, 0.06)} size="280px 280px" mask={EDGE_MASK} />
-      <PatternLayer image={hatchPattern("rgba(37,99,235,0.08)")} size="auto" mask="radial-gradient(22% 30% at 50% 0%, #000 0%, transparent 100%)" />
-      <DecorIcons items={DECOR.features} />
+      <PatternLayer image={billingPattern(C.navy900, 0.035)} size="280px 280px" mask={EDGE_MASK} />
       <ReceiptEdge color={C.white} />
-      {/* Full-bleed grid: grows with the screen (5vw gutters) instead of the 1200px column. */}
-      <Container
-        sx={{
-          display: "flex",
-          flexDirection: "column",
-          alignItems: "center",
-          justifyContent: { lg: "center" },
-          flex: { lg: "1 1 auto" },
-          gap: { xs: 4, md: "28px", lg: "24px" },
-          maxWidth: { lg: 1800 },
-          px: { lg: "max(40px, 5vw)" },
-          [`@media (min-width: 1200px) and (max-height: 820px)`]: { gap: "16px" },
-        }}
-      >
-        <Box {...reveal()} sx={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "8px", textAlign: "center" }}>
+      <Container sx={{ maxWidth: { lg: 1400 }, display: "flex", flexDirection: "column", gap: { xs: 4, lg: "36px" } }}>
+        <Box {...reveal()} sx={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "10px", textAlign: "center" }}>
           <Eyebrow>What Zodu does for you</Eyebrow>
           <SectionTitle id="features-heading" size={38}>Everything You Need to Run Your Business Smarter</SectionTitle>
         </Box>
         <Box
-          sx={{
-            width: "100%",
-            display: "grid",
-            gridTemplateColumns: { xs: "1fr", md: "1fr 1fr", lg: "1fr" },
-            // lg: four rows share the screen height, never shorter than 132px (118px on short screens) or taller than 220px.
-            gridTemplateRows: { lg: "repeat(4, minmax(132px, 1fr))" },
-            // Short laptop screens (incl. 125% scaling): rows may shrink a little more so the section still fits.
-            "@media (min-width: 1200px) and (max-height: 760px)": { gridTemplateRows: "repeat(4, minmax(118px, 1fr))" },
-            flex: { lg: "1 1 auto" },
-            maxHeight: { lg: 4 * 220 + 3 * 12 },
-            gap: "12px",
-          }}
+          role="region"
+          aria-roledescription="carousel"
+          aria-label="Zodu modules"
+          onMouseEnter={() => setHovered(true)}
+          onMouseLeave={() => setHovered(false)}
+          onKeyDown={(e) => { if (e.key === "ArrowLeft") go(active - 1); if (e.key === "ArrowRight") go(active + 1); }}
+          sx={{ display: "grid", gridTemplateColumns: { xs: "minmax(0,1fr)", lg: "minmax(0,1.55fr) minmax(0,1fr)" }, gap: { xs: 5, lg: "64px" }, alignItems: "start" }}
         >
-          {FEATURE_ROWS.map((row, i) => (
-            <Box key={i} sx={{ display: { xs: "contents", lg: "flex" }, gap: "12px", minHeight: 0 }}>
-              {row.map((f, j) => <FeatureCard key={f.title} f={f} index={j} />)}
+          {/* ── Left: gallery side view. The current module's screen is in front; the next two wait on the left, shaded. ── */}
+          <Box {...reveal(1)} sx={{ minWidth: 0 }}>
+            <Box
+              ref={stageRef}
+              onTouchStart={(e) => { swipeX.current = e.touches[0].clientX; }}
+              onTouchEnd={(e) => {
+                if (swipeX.current === null) return;
+                const dx = e.changedTouches[0].clientX - swipeX.current;
+                if (Math.abs(dx) > 40) go(active + (dx < 0 ? 1 : -1));
+                swipeX.current = null;
+              }}
+              sx={{ position: "relative", height: cardH }}
+            >
+              {FEATURES.map((f, i) => {
+                const rel = (i - active + FEATURE_COUNT) % FEATURE_COUNT;
+                const front = rel === 0;
+                const waiting = rel === 1 || rel === 2;
+                const leaving = rel === FEATURE_COUNT - 1;
+                const x = front ? peek * 2 : rel === 1 ? peek : rel === 2 ? 0 : leaving ? peek * 2 + 60 : 0;
+                const k = front || leaving ? 1 : rel === 1 ? 0.92 : rel === 2 ? 0.84 : 0.76;
+                const shade = rel === 1 ? 0.3 : rel === 2 ? 0.5 : 0;
+                const { Screen: FScreen } = FEATURE_SCREENS[f.screen];
+                return (
+                  <ButtonBase
+                    key={f.title}
+                    aria-label={front ? f.title : `Show ${f.title}`}
+                    aria-hidden={!front && !waiting}
+                    tabIndex={waiting ? 0 : -1}
+                    onClick={() => go(i)}
+                    sx={{
+                      position: "absolute", top: 0, left: 0, width: cardW, height: cardH, p: 0,
+                      display: "block", textAlign: "left", borderRadius: "16px", overflow: "hidden", bgcolor: C.white,
+                      border: front ? `1.5px solid ${NEON[f.tone]}` : `1px solid ${C.border}`,
+                      boxShadow: front
+                        ? "0 1px 2px rgba(11,27,63,.06), -18px 0 32px -22px rgba(11,27,63,.35), 0 22px 44px -28px rgba(11,27,63,.32)"
+                        : "0 1px 2px rgba(11,27,63,.05)",
+                      transformOrigin: "left center", transform: `translateX(${x + shift}px) scale(${k})`,
+                      opacity: front || waiting ? 1 : 0, zIndex: leaving ? 31 : 30 - Math.min(rel, 3),
+                      pointerEvents: front || waiting ? "auto" : "none", cursor: front ? "default" : "pointer",
+                      transition: reduced ? "none" : "transform .45s cubic-bezier(.22,.9,.24,1), opacity .35s ease, border-color .3s, box-shadow .3s",
+                      "&:focus-visible": { outline: `3px solid ${TONE[f.tone].fg}`, outlineOffset: 3 },
+                    }}
+                  >
+                    <Box aria-hidden sx={{ width: SCREEN_W, height: SCREEN_BODY_H, transform: `scale(${scale})`, transformOrigin: "top left", pointerEvents: "none" }}>
+                      <FScreen />
+                    </Box>
+                    {/* Shade over the waiting cards: light at their visible edge, deeper toward the front card, so the
+                        cut-off content reads as depth rather than clutter. */}
+                    <Box aria-hidden sx={{ position: "absolute", inset: 0, pointerEvents: "none", opacity: waiting ? 1 : 0, transition: reduced ? "none" : "opacity .35s",
+                      background: `linear-gradient(90deg, rgba(246,248,252,${shade * 0.6}) 0%, rgba(246,248,252,${Math.min(0.92, shade + 0.4)}) ${Math.round((peek / cardW) * 100) + 4}%)` }} />
+                    {/* What's waiting: the module's icon at the top of its visible edge. */}
+                    <Box aria-hidden sx={{ position: "absolute", top: 14, left: 14, width: 34, height: 34, borderRadius: "10px", bgcolor: C.white,
+                      border: `1px solid ${C.border}`, boxShadow: "0 2px 6px -2px rgba(11,27,63,.18)", display: "grid", placeItems: "center",
+                      opacity: waiting && peek >= 40 ? 1 : 0, transition: reduced ? "none" : "opacity .3s", pointerEvents: "none" }}>
+                      <f.icon size={17} color={TONE[f.tone].fg} strokeWidth={2} />
+                    </Box>
+                  </ButtonBase>
+                );
+              })}
             </Box>
-          ))}
+
+            {/* Player bar: pause/play, one segment per module, counter. */}
+            <Box sx={{ display: "flex", alignItems: "center", gap: { xs: "10px", sm: "14px" }, mt: "14px", ml: `${peek * 2 + shift}px`, px: "4px" }}>
+              <ButtonBase
+                aria-label={stopped ? "Play" : "Pause"}
+                onClick={() => setStopped((s) => !s)}
+                disabled={reduced}
+                sx={{ width: 36, height: 36, borderRadius: "10px", border: `1px solid ${C.border}`, bgcolor: C.white, flexShrink: 0,
+                  boxShadow: "0 1px 2px rgba(11,27,63,.06)", transition: "border-color .2s", "&:hover": { borderColor: C.navy900 },
+                  "&.Mui-disabled": { opacity: 0.4 } }}
+              >
+                {playing ? <Pause size={15} color={C.navy900} fill={C.navy900} aria-hidden /> : <Play size={15} color={C.navy900} fill={C.navy900} aria-hidden />}
+              </ButtonBase>
+              <Box sx={{ flex: 1, display: "flex", alignItems: "center", gap: "4px", minWidth: 0 }}>
+                {FEATURES.map((f, i) => {
+                  const on = i === active;
+                  return (
+                    <ButtonBase key={f.title} aria-label={`Show ${f.title}`} aria-current={on ? "true" : undefined} onClick={() => go(i)}
+                      sx={{ flex: 1, minWidth: 0, py: "10px", borderRadius: 2, "&:hover > span": { bgcolor: on ? undefined : "rgba(11,27,63,.22)" } }}>
+                      <Box component="span" sx={{ position: "relative", display: "block", width: "100%", height: 4, borderRadius: 99, overflow: "hidden",
+                        bgcolor: i < active ? C.navy900 : "rgba(11,27,63,.12)", transition: "background-color .2s" }}>
+                        {on && (
+                          <Box component="span" key={active} sx={{ position: "absolute", inset: 0, bgcolor: neon, transformOrigin: "left",
+                            transform: playing ? "scaleX(0)" : "none",
+                            animation: playing ? `zfTimer ${PLAY_INTERVAL}ms linear forwards` : "none", animationPlayState: paused ? "paused" : "running",
+                            "@keyframes zfTimer": { from: { transform: "scaleX(0)" }, to: { transform: "scaleX(1)" } } }} />
+                        )}
+                      </Box>
+                    </ButtonBase>
+                  );
+                })}
+              </Box>
+              <Box sx={{ display: "flex", alignItems: "center", gap: "2px", flexShrink: 0 }}>
+                <ButtonBase aria-label="Previous module" onClick={() => go(active - 1)} sx={moduleArrowSx}><ChevronLeft size={18} color={C.navy900} /></ButtonBase>
+                <Typography aria-hidden sx={{ minWidth: 44, textAlign: "center", fontFamily: FONT, fontSize: 13, fontWeight: 600, color: C.ink600, fontVariantNumeric: "tabular-nums" }}>
+                  <Box component="span" sx={{ color: C.navy900 }}>{active + 1}</Box> / {FEATURE_COUNT}
+                </Typography>
+                <ButtonBase aria-label="Next module" onClick={() => go(active + 1)} sx={moduleArrowSx}><ChevronRight size={18} color={C.navy900} /></ButtonBase>
+              </Box>
+            </Box>
+          </Box>
+
+          {/* ── Right: what the module does ── */}
+          <Box {...reveal(2)} sx={{ minWidth: 0, width: "100%", maxWidth: { md: 680, lg: 520 }, justifySelf: { md: "center", lg: "stretch" }, display: "flex", flexDirection: "column", alignItems: "flex-start" }}>
+            {/* The selected module, in plain words. */}
+            <Box aria-live="polite" sx={{ width: "100%" }}>
+              <Box key={active} sx={{ animation: fade }}>
+                {/* Module card: the name, and its illustration on a soft wash of the module's colour. */}
+                <Box sx={{ position: "relative", display: "flex", alignItems: "center", gap: "16px", height: { xs: 80, md: 96 }, pl: { xs: "18px", md: "24px" }, pr: "8px",
+                  borderRadius: "16px", border: `1px solid ${C.border}`, overflow: "hidden",
+                  background: `linear-gradient(90deg, ${C.white} 40%, ${tone.bg} 100%)` }}>
+                  <Box sx={{ position: "absolute", left: 0, top: 18, bottom: 18, width: 3, borderRadius: "0 3px 3px 0", bgcolor: tone.fg }} />
+                  <Typography sx={{ flex: 1, minWidth: 0, fontFamily: FONT, fontSize: { xs: 16, md: 18 }, fontWeight: 700, color: C.navy900, lineHeight: 1.3, letterSpacing: "-0.01em" }}>
+                    {current.title}
+                  </Typography>
+                  <Box aria-hidden sx={{ height: "100%", aspectRatio: "2 / 1", flexShrink: 0, py: "4px" }}>
+                    <FeatureArt feature={current} />
+                  </Box>
+                </Box>
+                <Typography component="h3" sx={{ mt: "24px", fontFamily: FONT, fontWeight: 700, fontSize: { xs: 22, md: 28 }, lineHeight: 1.22, letterSpacing: "-0.02em", color: C.navy900, textWrap: "balance" }}>
+                  {current.headline}
+                </Typography>
+                <Typography sx={{ mt: "12px", fontFamily: FONT, fontSize: { xs: 15, md: 16 }, lineHeight: 1.6, color: C.ink600 }}>
+                  {current.desc}
+                </Typography>
+
+                {/* What it does, each with an icon that says it at a glance. */}
+                <Box component="ul" sx={{ m: 0, mt: "24px", p: 0, listStyle: "none", display: "flex", flexDirection: "column", gap: "16px" }}>
+                  {current.points.map(({ icon: PointIcon, title, note }) => (
+                    <Box component="li" key={title} sx={{ display: "flex", alignItems: "center", gap: "14px" }}>
+                      <Box sx={{ width: 40, height: 40, borderRadius: "11px", bgcolor: tone.bg, display: "grid", placeItems: "center", flexShrink: 0 }}>
+                        <PointIcon size={19} color={tone.fg} strokeWidth={2} aria-hidden />
+                      </Box>
+                      <Box sx={{ minWidth: 0 }}>
+                        <Typography sx={{ fontFamily: FONT, fontSize: 15, fontWeight: 700, color: C.navy900, lineHeight: 1.35 }}>{title}</Typography>
+                        <Typography sx={{ fontFamily: FONT, fontSize: 14, color: C.ink600, lineHeight: 1.45 }}>{note}</Typography>
+                      </Box>
+                    </Box>
+                  ))}
+                </Box>
+
+                {/* One sale updates the rest: the modules this one feeds, each a shortcut. */}
+                <Box sx={{ mt: "24px", pt: "20px", borderTop: `1px solid ${C.border}`, display: "flex", alignItems: "center", flexWrap: "wrap", gap: "8px" }}>
+                  <Typography sx={{ fontFamily: FONT, fontSize: 13, fontWeight: 600, color: C.ink600, mr: "4px" }}>Works with</Typography>
+                  {current.links.map((key) => {
+                    const idx = FEATURES.findIndex((f) => f.screen === key);
+                    const f = FEATURES[idx];
+                    const LinkIcon = f.icon;
+                    return (
+                      <ButtonBase key={key} onClick={() => go(idx)} aria-label={`Show ${f.title}`}
+                        sx={{ height: 30, px: "10px", gap: "6px", borderRadius: 99, bgcolor: C.white, border: `1px solid ${C.border}`,
+                          fontFamily: FONT, fontSize: 13, fontWeight: 600, color: C.navy900, transition: "border-color .2s", "&:hover": { borderColor: TONE[f.tone].fg } }}>
+                        <LinkIcon size={14} color={TONE[f.tone].fg} strokeWidth={2.2} aria-hidden />
+                        {SHORT_NAME[key]}
+                      </ButtonBase>
+                    );
+                  })}
+                </Box>
+              </Box>
+            </Box>
+          </Box>
         </Box>
       </Container>
     </Box>
   );
 }
+
+const moduleArrowSx = {
+  width: 36, height: 36, flexShrink: 0, borderRadius: "10px", bgcolor: C.white, border: `1px solid ${C.border}`,
+  boxShadow: "0 1px 2px rgba(11,27,63,.06)",
+  transition: "border-color .2s, background-color .2s", "&:hover": { borderColor: C.navy900 },
+} as const;
 
 // ── Built for every business ─────────────────────────────────────────────────
 
