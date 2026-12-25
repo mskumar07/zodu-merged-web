@@ -1,0 +1,20 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="44" height="44" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Logo/Icon/Task">
+<path id="Vector" d="M32 6H12C8.13401 6 5 9.13401 5 13V34C5 37.866 8.13401 41 12 41H32C35.866 41 39 37.866 39 34V13C39 9.13401 35.866 6 32 6Z" fill="white"/>
+<g id="Group">
+<path id="Vector_2" d="M5 34V13C5 9.15 8.15 6 12 6" stroke-width="3.5" stroke-linecap="round" stroke="#2563EB"/>
+<path id="Vector_3" d="M12 6H32C35.85 6 39 9.15 39 13" stroke-width="3.5" stroke-linecap="round" stroke="#E5484D"/>
+<path id="Vector_4" d="M39 16V34C39 37.5 36.75 40.25 33.5 40.85" stroke-width="3.5" stroke-linecap="round" stroke="#F59E0B"/>
+<path id="Vector_5" d="M30.5 41H12C8.5 41 5.75 38.75 5.15 35.5" stroke-width="3.5" stroke-linecap="round" stroke="#0E9F8E"/>
+</g>
+<path id="Vector_6" d="M25 2H19C17.067 2 15.5 3.567 15.5 5.5C15.5 7.433 17.067 9 19 9H25C26.933 9 28.5 7.433 28.5 5.5C28.5 3.567 26.933 2 25 2Z" fill="#0B1B3F"/>
+<g id="Group_2">
+<path id="Vector_7" d="M11 17L13.25 19.25L17 15.5" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke="#0E9F8E"/>
+<path id="Vector_8" d="M21 17.5H32" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke="#2563EB"/>
+<path id="Vector_9" d="M11 25L13.25 27.25L17 23.5" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke="#E5484D"/>
+<path id="Vector_10" d="M21 25.5H30" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke="#F59E0B"/>
+<path id="Vector_11" d="M16.25 33C16.25 34.2426 15.2426 35.25 14 35.25C12.7574 35.25 11.75 34.2426 11.75 33C11.75 31.7574 12.7574 30.75 14 30.75C15.2426 30.75 16.25 31.7574 16.25 33Z" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" stroke="#2563EB"/>
+<path id="Vector_12" d="M21 33.5H28" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke="#0E9F8E"/>
+</g>
+</g>
+</svg>

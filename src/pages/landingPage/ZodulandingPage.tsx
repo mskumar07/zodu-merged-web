@@ -690,6 +690,11 @@ const SHORT_NAME: Record<FeatureScreenKey, string> = {
   locations: "Branches", expense: "Expenses", analytics: "Reports", attendance: "Attendance", checklist: "Checklist", sync: "Sync",
 };
 const PLAY_INTERVAL = 4500;
+/** Most the front screen grows to on desktop; at common widths the column width sets it (≈420–450px). */
+const FEATURE_CARD_H = 480;
+/** Countdown ring around the play/pause button. */
+const RING_R = 18;
+const RING_C = 2 * Math.PI * RING_R;
 /** Brighter takes on each tone, for the screen's border and the progress fill. */
 const NEON: Record<Tone, string> = { blue: "#3b7bff", teal: "#12c2ad", amber: "#f59e0b", coral: "#ef4f55" };
 
@@ -810,7 +815,7 @@ function WhatZoduDoes() {
   const [hovered, setHovered] = useState(false);
   const [stopped, setStopped] = useState(false);
   const reduced = useReducedMotionPref();
-  const { ref: stageRef, width: stageW, vw, vh } = useStageSize();
+  const { ref: stageRef, width: stageW, vw } = useStageSize();
   const swipeX = React.useRef<number | null>(null);
 
   const playing = !stopped && !reduced;
@@ -832,10 +837,10 @@ function WhatZoduDoes() {
   // the wider the column is than the front card, the more of them shows.
   // Phones keep only a sliver of the waiting cards so the front screen stays as large as possible;
   // tablets, where the gallery spans the full width, stop growing it at 1.3× so it doesn't swamp the page.
-  const minPeek = stageW < 520 ? 10 : stageW < 760 ? 40 : 80;
+  const minPeek = stageW < 520 ? 10 : stageW < 760 ? 36 : 56;
   let scale = (stageW - minPeek * 2) / SCREEN_W;
-  if (vw >= 1200) scale = Math.min(scale, (vh - NAV_HEIGHT - 250) / SCREEN_BODY_H);
-  else scale = Math.min(scale, 1.3);
+  // Fixed screen height: up to FEATURE_CARD_H on desktop, 360px on tablets (less only if the column is too narrow).
+  scale = Math.min(scale, (vw >= 1200 ? FEATURE_CARD_H : 360) / SCREEN_BODY_H);
   scale = Math.max(0.3, scale);
   const cardW = Math.round(SCREEN_W * scale);
   const cardH = Math.round(SCREEN_BODY_H * scale);
@@ -860,7 +865,7 @@ function WhatZoduDoes() {
     >
       <PatternLayer image={billingPattern(C.navy900, 0.035)} size="280px 280px" mask={EDGE_MASK} />
       <ReceiptEdge color={C.white} />
-      <Container sx={{ maxWidth: { lg: 1400 }, display: "flex", flexDirection: "column", gap: { xs: 4, lg: "36px" } }}>
+      <Container sx={{ maxWidth: { lg: 1440 }, display: "flex", flexDirection: "column", gap: { xs: 4, lg: "36px" } }}>
         <Box {...reveal()} sx={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "10px", textAlign: "center" }}>
           <Eyebrow>What Zodu does for you</Eyebrow>
           <SectionTitle id="features-heading" size={38}>Everything You Need to Run Your Business Smarter</SectionTitle>
@@ -869,15 +874,18 @@ function WhatZoduDoes() {
           role="region"
           aria-roledescription="carousel"
           aria-label="Zodu modules"
-          onMouseEnter={() => setHovered(true)}
-          onMouseLeave={() => setHovered(false)}
           onKeyDown={(e) => { if (e.key === "ArrowLeft") go(active - 1); if (e.key === "ArrowRight") go(active + 1); }}
-          sx={{ display: "grid", gridTemplateColumns: { xs: "minmax(0,1fr)", lg: "minmax(0,1.55fr) minmax(0,1fr)" }, gap: { xs: 5, lg: "64px" }, alignItems: "start" }}
+          sx={{ display: "grid", gridTemplateColumns: { xs: "minmax(0,1fr)", lg: "minmax(0,1.75fr) minmax(0,1fr)" }, gap: { xs: 5, lg: "56px" }, alignItems: "center" }}
         >
           {/* ── Left: gallery side view. The current module's screen is in front; the next two wait on the left, shaded. ── */}
           <Box {...reveal(1)} sx={{ minWidth: 0 }}>
             <Box
               ref={stageRef}
+              // Auto-play pauses only while the screens themselves are hovered or focused.
+              onMouseEnter={() => setHovered(true)}
+              onMouseLeave={() => setHovered(false)}
+              onFocus={() => setHovered(true)}
+              onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setHovered(false); }}
               onTouchStart={(e) => { swipeX.current = e.touches[0].clientX; }}
               onTouchEnd={(e) => {
                 if (swipeX.current === null) return;
@@ -917,7 +925,8 @@ function WhatZoduDoes() {
                       "&:focus-visible": { outline: `3px solid ${TONE[f.tone].fg}`, outlineOffset: 3 },
                     }}
                   >
-                    <Box aria-hidden sx={{ width: SCREEN_W, height: SCREEN_BODY_H, transform: `scale(${scale})`, transformOrigin: "top left", pointerEvents: "none" }}>
+                    {/* Pinned to the top-left corner, then scaled to exactly fill the card (the card is SCREEN_W × SCREEN_BODY_H × scale). */}
+                    <Box aria-hidden sx={{ position: "absolute", top: 0, left: 0, width: SCREEN_W, height: SCREEN_BODY_H, transform: `scale(${scale})`, transformOrigin: "top left", pointerEvents: "none" }}>
                       <FScreen />
                     </Box>
                     {/* Shade over the waiting cards: light at their visible edge, deeper toward the front card, so the
@@ -935,49 +944,51 @@ function WhatZoduDoes() {
               })}
             </Box>
 
-            {/* Player bar: pause/play, one segment per module, counter. */}
-            <Box sx={{ display: "flex", alignItems: "center", gap: { xs: "10px", sm: "14px" }, mt: "14px", ml: `${peek * 2 + shift}px`, px: "4px" }}>
-              <ButtonBase
-                aria-label={stopped ? "Play" : "Pause"}
-                onClick={() => setStopped((s) => !s)}
-                disabled={reduced}
-                sx={{ width: 36, height: 36, borderRadius: "10px", border: `1px solid ${C.border}`, bgcolor: C.white, flexShrink: 0,
-                  boxShadow: "0 1px 2px rgba(11,27,63,.06)", transition: "border-color .2s", "&:hover": { borderColor: C.navy900 },
-                  "&.Mui-disabled": { opacity: 0.4 } }}
-              >
-                {playing ? <Pause size={15} color={C.navy900} fill={C.navy900} aria-hidden /> : <Play size={15} color={C.navy900} fill={C.navy900} aria-hidden />}
-              </ButtonBase>
-              <Box sx={{ flex: 1, display: "flex", alignItems: "center", gap: "4px", minWidth: 0 }}>
-                {FEATURES.map((f, i) => {
-                  const on = i === active;
-                  return (
-                    <ButtonBase key={f.title} aria-label={`Show ${f.title}`} aria-current={on ? "true" : undefined} onClick={() => go(i)}
-                      sx={{ flex: 1, minWidth: 0, py: "10px", borderRadius: 2, "&:hover > span": { bgcolor: on ? undefined : "rgba(11,27,63,.22)" } }}>
-                      <Box component="span" sx={{ position: "relative", display: "block", width: "100%", height: 4, borderRadius: 99, overflow: "hidden",
-                        bgcolor: i < active ? C.navy900 : "rgba(11,27,63,.12)", transition: "background-color .2s" }}>
-                        {on && (
-                          <Box component="span" key={active} sx={{ position: "absolute", inset: 0, bgcolor: neon, transformOrigin: "left",
-                            transform: playing ? "scaleX(0)" : "none",
-                            animation: playing ? `zfTimer ${PLAY_INTERVAL}ms linear forwards` : "none", animationPlayState: paused ? "paused" : "running",
-                            "@keyframes zfTimer": { from: { transform: "scaleX(0)" }, to: { transform: "scaleX(1)" } } }} />
-                        )}
-                      </Box>
-                    </ButtonBase>
-                  );
-                })}
-              </Box>
-              <Box sx={{ display: "flex", alignItems: "center", gap: "2px", flexShrink: 0 }}>
-                <ButtonBase aria-label="Previous module" onClick={() => go(active - 1)} sx={moduleArrowSx}><ChevronLeft size={18} color={C.navy900} /></ButtonBase>
-                <Typography aria-hidden sx={{ minWidth: 44, textAlign: "center", fontFamily: FONT, fontSize: 13, fontWeight: 600, color: C.ink600, fontVariantNumeric: "tabular-nums" }}>
-                  <Box component="span" sx={{ color: C.navy900 }}>{active + 1}</Box> / {FEATURE_COUNT}
-                </Typography>
-                <ButtonBase aria-label="Next module" onClick={() => go(active + 1)} sx={moduleArrowSx}><ChevronRight size={18} color={C.navy900} /></ButtonBase>
+            {/* Controls: one pill under the front screen. A ring around play/pause counts down to the next module,
+                dots show where you are (click one to jump), arrows step through. */}
+            <Box sx={{ display: "flex", justifyContent: "center", mt: "18px", ml: `${peek * 2 + shift}px`, width: cardW }}>
+              <Box sx={{ display: "inline-flex", alignItems: "center", gap: { xs: "8px", sm: "12px" }, p: "5px", pr: "6px", borderRadius: 99,
+                bgcolor: C.white, border: `1px solid ${C.border}`, boxShadow: "0 1px 2px rgba(11,27,63,.05), 0 8px 20px -14px rgba(11,27,63,.25)", maxWidth: "100%" }}>
+                <ButtonBase
+                  aria-label={stopped ? "Play" : "Pause"}
+                  onClick={() => setStopped((s) => !s)}
+                  disabled={reduced}
+                  sx={{ position: "relative", width: 42, height: 42, borderRadius: "50%", flexShrink: 0, bgcolor: C.bgSubtle,
+                    transition: "background-color .2s", "&:hover": { bgcolor: "#eceff6" }, "&.Mui-disabled": { opacity: 0.4 } }}
+                >
+                  <Box component="svg" viewBox="0 0 42 42" aria-hidden sx={{ position: "absolute", inset: 0, width: 42, height: 42, transform: "rotate(-90deg)" }}>
+                    <circle cx="21" cy="21" r={RING_R} fill="none" stroke="rgba(11,27,63,.1)" strokeWidth="3" />
+                    <Box component="circle" key={active} cx="21" cy="21" r={RING_R} fill="none" stroke={neon} strokeWidth="3" strokeLinecap="round"
+                      strokeDasharray={RING_C}
+                      sx={{ strokeDashoffset: playing ? RING_C : 0, transition: "stroke .3s",
+                        animation: playing ? `zfRing ${PLAY_INTERVAL}ms linear forwards` : "none", animationPlayState: paused ? "paused" : "running",
+                        "@keyframes zfRing": { from: { strokeDashoffset: RING_C }, to: { strokeDashoffset: 0 } } }} />
+                  </Box>
+                  {playing ? <Pause size={14} color={C.navy900} fill={C.navy900} aria-hidden /> : <Play size={14} color={C.navy900} fill={C.navy900} aria-hidden style={{ marginLeft: 2 }} />}
+                </ButtonBase>
+                <Box sx={{ display: "flex", alignItems: "center", minWidth: 0 }}>
+                  {FEATURES.map((f, i) => {
+                    const on = i === active;
+                    return (
+                      <ButtonBase key={f.title} aria-label={`Show ${f.title}`} aria-current={on ? "true" : undefined} onClick={() => go(i)}
+                        sx={{ p: { xs: "8px 2px", sm: "8px 3px" }, borderRadius: 99, "&:hover > span": { bgcolor: on ? undefined : "rgba(11,27,63,.35)" } }}>
+                        <Box component="span" sx={{ display: "block", height: 6, borderRadius: 99, width: on ? 20 : 6,
+                          bgcolor: on ? neon : i < active ? "rgba(11,27,63,.45)" : "rgba(11,27,63,.15)",
+                          transition: reduced ? "none" : "width .3s ease, background-color .3s" }} />
+                      </ButtonBase>
+                    );
+                  })}
+                </Box>
+                <Box sx={{ display: "flex", alignItems: "center", gap: "4px", flexShrink: 0, pl: { xs: "2px", sm: "6px" }, borderLeft: `1px solid ${C.border}` }}>
+                  <ButtonBase aria-label="Previous module" onClick={() => go(active - 1)} sx={moduleArrowSx}><ChevronLeft size={18} color={C.navy900} /></ButtonBase>
+                  <ButtonBase aria-label="Next module" onClick={() => go(active + 1)} sx={moduleArrowSx}><ChevronRight size={18} color={C.navy900} /></ButtonBase>
+                </Box>
               </Box>
             </Box>
           </Box>
 
           {/* ── Right: what the module does ── */}
-          <Box {...reveal(2)} sx={{ minWidth: 0, width: "100%", maxWidth: { md: 680, lg: 520 }, justifySelf: { md: "center", lg: "stretch" }, display: "flex", flexDirection: "column", alignItems: "flex-start" }}>
+          <Box {...reveal(2)} sx={{ minWidth: 0, width: "100%", maxWidth: { md: 680, lg: 500 }, justifySelf: { md: "center", lg: "stretch" }, display: "flex", flexDirection: "column", alignItems: "flex-start" }}>
             {/* The selected module, in plain words. */}
             <Box aria-live="polite" sx={{ width: "100%" }}>
               <Box key={active} sx={{ animation: fade }}>
@@ -993,10 +1004,11 @@ function WhatZoduDoes() {
                     <FeatureArt feature={current} />
                   </Box>
                 </Box>
-                <Typography component="h3" sx={{ mt: "24px", fontFamily: FONT, fontWeight: 700, fontSize: { xs: 22, md: 28 }, lineHeight: 1.22, letterSpacing: "-0.02em", color: C.navy900, textWrap: "balance" }}>
+                <Typography component="h3" sx={{ mt: "24px", fontFamily: FONT, fontWeight: 700, fontSize: { xs: 22, md: 28 }, lineHeight: 1.22, letterSpacing: "-0.02em", color: C.navy900, textWrap: "balance",
+                  height: { xs: 54, md: 69 }, display: "flex", alignItems: "flex-end" }}>
                   {current.headline}
                 </Typography>
-                <Typography sx={{ mt: "12px", fontFamily: FONT, fontSize: { xs: 15, md: 16 }, lineHeight: 1.6, color: C.ink600 }}>
+                <Typography sx={{ mt: "12px", fontFamily: FONT, fontSize: { xs: 15, md: 16 }, lineHeight: { xs: "24px", md: "26px" }, color: C.ink600, height: { xs: 72, md: 78 }, overflow: "hidden" }}>
                   {current.desc}
                 </Typography>
 
@@ -1042,8 +1054,7 @@ function WhatZoduDoes() {
 }
 
 const moduleArrowSx = {
-  width: 36, height: 36, flexShrink: 0, borderRadius: "10px", bgcolor: C.white, border: `1px solid ${C.border}`,
-  boxShadow: "0 1px 2px rgba(11,27,63,.06)",
+  width: 34, height: 34, flexShrink: 0, borderRadius: "50%", bgcolor: C.white, border: `1px solid ${C.border}`,
   transition: "border-color .2s, background-color .2s", "&:hover": { borderColor: C.navy900 },
 } as const;
 
@@ -1680,7 +1691,7 @@ function MobileAppSection() {
 const PRODUCTS = [
   { name: "Attendance", icon: logoIconAttendance, w: 44, h: 44, desc: "Check-in, shifts, leaves and payroll in one place.", tone: "blue" as Tone },
   { name: "Task", icon: logoIconTask, w: 44, h: 44, desc: "Opening & closing checklists your team never misses.", tone: "teal" as Tone },
-  { name: "CRM", icon: logoIconCrm, w: 42.75, h: 33.5, desc: "Customer profiles, purchase history and loyalty rewards.", tone: "amber" as Tone },
+  { name: "CRM", icon: logoIconCrm, w: 44, h: 44, desc: "Customer profiles, purchase history and loyalty rewards.", tone: "amber" as Tone },
 ];
 
 function MoreProducts() {

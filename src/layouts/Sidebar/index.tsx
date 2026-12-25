@@ -17,11 +17,10 @@ import CalendarMonthOutlinedIcon from "@mui/icons-material/CalendarMonthOutlined
 import AssignmentTurnedInOutlinedIcon from "@mui/icons-material/AssignmentTurnedInOutlined";
 import PeopleAltOutlinedIcon from "@mui/icons-material/PeopleAltOutlined";
 import Logo from "@components/Common/Logo";
-import posBrandLogo from "../../assets/pos-logo-brand.svg";
+import BrandLogo from "@components/BrandLogo";
 import attendanceSideLogo from "../../assets/attendance-logo-side.svg";
 import checklistSideLogo from "../../assets/checklist-logo-side.svg";
 import crmSideLogo from "../../assets/crm-logo-side.svg";
-import posIconLogo from "../../assets/pos-logo-icon.svg";
 import {
   Box,
   Divider,
@@ -288,15 +287,7 @@ export default function Sidebar({ mobileOpen = false, onMobileClose }: SidebarPr
             overflow: "hidden",
           }}
         >
-          <img
-            src={expanded ? posBrandLogo : posIconLogo}
-            alt="zodu Billing"
-            style={
-              expanded
-                ? { height: "100%", width: "auto", objectFit: "contain" }
-                : { height: "30px", width: "30px", objectFit: "contain" }
-            }
-          />
+          {expanded ? <BrandLogo height={44} /> : <BrandLogo iconOnly height={30} />}
         </Box>
       </Toolbar>
 

@@ -1,6 +1,6 @@
 import React, { useLayoutEffect, useRef, useState } from 'react';
 import { Box, Link, Typography } from '@mui/material';
-import zlogo from '@assets/zlogo.png';
+import BrandLogo from '@components/BrandLogo';
 
 const RED = '#af101a';
 const INK = '#191c1d';
@@ -88,13 +88,8 @@ const MIN_SCALE = 0.7;
 
 type Fit = { scale: number; height: number; scroll: boolean };
 
-const Logo: React.FC<{ height?: object }> = ({ height }) => (
-  <Box
-    component="img"
-    src={zlogo}
-    alt="zodu"
-    sx={{ display: 'block', height: height ?? { xs: 30, md: 'clamp(30px, 4.6vh, 44px)' }, width: 'auto' }}
-  />
+const Logo: React.FC<{ height?: Record<string, number | string> }> = ({ height }) => (
+  <BrandLogo height={height ?? { xs: 30, md: 'clamp(30px, 4.6vh, 44px)' }} />
 );
 
 // Links + copyright strip — sits under the brand panel on desktop and under
