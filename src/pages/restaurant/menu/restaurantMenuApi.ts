@@ -70,7 +70,7 @@ export interface CategoryPage {
 }
 
 const PAGE_SIZE = 20;
-const CATEGORY_PAGE_SIZE = 10;
+const CATEGORY_PAGE_SIZE = 100;
 
 async function fetchMenuList(
   zoduId: string,
