@@ -22,6 +22,7 @@ import { usePurchaseById, type PurchaseDetail } from "./usePuchaseapi";
 import AddNewPurchaseDialog from "./Addnewpuechasedialog";
 import { useModulePermission } from "@hooks/useModulePermission";
 import { closeFromControlsOnly } from "@utils/dialog";
+import { storedPriceInclGst } from "@utils/purchaseTax";
 import AttachmentList, { parseAttachments } from "@components/Common/AttachmentList";
 import SidePanel from "@components/SidePanel";
 import StatusChip from "@components/Common/StatusChip";
@@ -226,7 +227,7 @@ function PurchaseDetailContent({ data }: { data: PurchaseDetail }) {
                     <td style={{ ...TD, color: "#64748B", whiteSpace: "nowrap",textAlign:"center" }}>{item.item_name}</td>
                     <td style={{ ...TD, color: "#64748B", whiteSpace: "nowrap",textAlign:"center" }}>{hsnCode}</td>
                     <td style={{ ...TD, textAlign: "right", whiteSpace: "nowrap" }}>
-                      {INR(item.purchase_price)}
+                      {INR(storedPriceInclGst(item))}
                     </td>
                     <td style={{ ...TD, textAlign: "center", whiteSpace: "nowrap" }}>
                       {Number(item.qty).toFixed(0)} {item.unit ?? ""}

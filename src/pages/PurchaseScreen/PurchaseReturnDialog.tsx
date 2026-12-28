@@ -25,6 +25,7 @@ import {
   useUpdatePurchaseReturn, type PurchaseReturnDetail,
 } from "./usePurchaseReturnApi";
 import { localDateStr, toDateInputValue } from "@utils/localDate";
+import { storedLineTax } from "@utils/purchaseTax";
 import { ReturnDateInput, useReturnDate } from "@components/Common/ReturnDateInput";
 import SidePanel from "@components/SidePanel";
 
@@ -81,6 +82,8 @@ interface Line {
   returned:  number;
   available: number;
   price:     number;
+  /** GST on one unit, from the tax saved on the purchase (same as the backend). */
+  unitTax:   number;
 }
 
 /** `own` is what the return being edited already holds on this line — it is not "used up" for that return. */
@@ -92,6 +95,7 @@ const toLine = (it: PurchaseItemRow, own: number): Line => {
     id: it.purchase_item_id, itemId: it.item_id, name: it.item_name,
     hsn: it.hsn_code ?? it.hsn ?? "—", gst: num(it.gst_percentage),
     original, returned, available: Math.max(0, round2(returnable + own)), price: num(it.purchase_price),
+    unitTax: original > 0 ? storedLineTax(it) / original : 0,
   };
 };
 
@@ -257,7 +261,7 @@ function Form({ data, ret, editReturn, onClose, notify }: {
     for (const l of selectedLines) {
       const amount = (qty[l.id] ?? 0) * l.price;
       taxable += amount;
-      tax += amount * l.gst / 100;
+      tax += (qty[l.id] ?? 0) * l.unitTax;
     }
     return { taxable, tax, total: taxable + tax };
   }, [selectedLines, qty]);

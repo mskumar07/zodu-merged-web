@@ -46,6 +46,7 @@ import http from "@store/services/axiosInstance";
 import SuccessToast from "@components/Common/SuccessToast";
 import InfiniteScrollStatus from "@components/Common/InfiniteScrollStatus";
 import { getTenantContext } from "@store/tenantContext";
+import { purchaseLineTotal, splitPurchaseLine, storedPriceInclGst } from "@utils/purchaseTax";
 import { closeFromControlsOnly } from "@utils/dialog";
 import { useBlockWhenReadOnly } from "@hooks/useSubscriptionGuard";
 import { localDateStr } from "@utils/localDate";
@@ -324,8 +325,8 @@ const NOTES_MAX_LENGTH = 1000;
 // ─── Helpers ──────────────────────────────────────────────────
 const todayStr      = () => localDateStr();
 const INR           = (v: number) => new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 2 }).format(v);
-const itemSubtotal  = (i: PurchaseItem) => { const b = i.qty * i.unitPrice; return b + (b * i.taxPct) / 100; };
-const itemTaxAmount = (i: PurchaseItem) => (i.qty * i.unitPrice * i.taxPct) / 100;
+// unitPrice already includes GST, so nothing is added on top.
+const itemSubtotal  = (i: PurchaseItem) => purchaseLineTotal(i.qty, i.unitPrice);
 const catalogueToItem = (cat: CatalogueItem & { qty?: number }): PurchaseItem => ({
   id: `pi-${cat.id}-${Date.now()}-${Math.random()}`,
   itemUuid: cat.id, itemId: cat.itemId, itemName: cat.name, sku: cat.sku,
@@ -529,7 +530,7 @@ dueDate: detail.due_date
       itemName:    pi.item_name,
       sku:         pi.item_id ?? "",
       qty:         Number(pi.qty),
-      unitPrice:   Number(pi.purchase_price),
+      unitPrice:   storedPriceInclGst(pi),
       taxPct:      Number(pi.gst_percentage ?? 0),
       unit:        pi.unit ?? "NOS",
       categoryId:  pi.category_id ?? null,
@@ -662,6 +663,7 @@ export default function AddNewPurchaseDialog({
   // item gets +1 qty); ↓ with no suggestions open moves into the rows.
   // Rows: ↑↓ move, Enter/Q qty, P price, G GST, +/− qty, Del remove, Esc back.
   const quickRef = useRef<HTMLInputElement>(null);
+  const activeSugRef = useRef<HTMLDivElement | null>(null);
   const rowRefs   = useRef<Record<string, HTMLTableRowElement | null>>({});
   const qtyRefs   = useRef<Record<string, HTMLInputElement | null>>({});
   const priceRefs = useRef<Record<string, HTMLInputElement | null>>({});
@@ -774,6 +776,11 @@ export default function AddNewPurchaseDialog({
     if (item) rowRefs.current[item.id]?.scrollIntoView({ block: "nearest" });
   }, [activeRow, form.items]);
 
+  // Keep the highlighted suggestion in view while moving with ↑↓.
+  useEffect(() => {
+    if (sugIdx >= 0) activeSugRef.current?.scrollIntoView({ block: "nearest" });
+  }, [sugIdx]);
+
   // Ready to scan / type as soon as the form is.
   useEffect(() => {
     if (!open || (isEditMode && detailLoading)) return;
@@ -821,8 +828,8 @@ export default function AddNewPurchaseDialog({
       due_date: balanceDue > 0 && form.dueDate ? new Date(form.dueDate).toISOString() : null,
       attachment_url: allUrls,
       items: form.items.map((item): PurchaseItemPayload => {
-        const tax = itemTaxAmount(item);
-        return { item_uuid: item.itemUuid, item_id: item.itemId, item_name: item.itemName, qty: item.qty, unit: item.unit, unit_id: item.unitId ?? null, purchase_price: item.unitPrice, gst_percentage: item.taxPct, tax_amount: tax, cgst: tax / 2, sgst: tax / 2, category_id: item.categoryId ?? null };
+        const split = splitPurchaseLine(item.qty, item.unitPrice, item.taxPct);
+        return { item_uuid: item.itemUuid, item_id: item.itemId, item_name: item.itemName, qty: item.qty, unit: item.unit, unit_id: item.unitId ?? null, ...split, gst_percentage: item.taxPct, category_id: item.categoryId ?? null };
       }),
     };
 
@@ -1051,8 +1058,10 @@ export default function AddNewPurchaseDialog({
                       const inList = form.items.find(it => it.itemUuid === cat.id);
                       return (
                         <Box key={cat.id}
+                          ref={i === sugIdx ? activeSugRef : undefined}
                           onMouseDown={e => e.preventDefault()}
-                          onMouseEnter={() => setSugIdx(i)}
+                          // Not onMouseEnter: that also fires when the list scrolls under a resting pointer.
+                          onMouseMove={() => { if (i !== sugIdx) setSugIdx(i); }}
                           onClick={() => { addCatalogueItem(cat); resetQuick(); quickRef.current?.focus(); }}
                           sx={{ px: 2, py: 1, display: "flex", alignItems: "center", gap: 1.5, cursor: "pointer", bgcolor: i === sugIdx ? "#FFF1F2" : "transparent", borderLeft: `3px solid ${i === sugIdx ? "#D21F3C" : "transparent"}` }}>
                           <Box sx={{ flex: 1, minWidth: 0 }}>

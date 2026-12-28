@@ -352,8 +352,35 @@ interface PrintedReceipt {
  */
 const TAIL_FEED_MM = 10;
 
+/**
+ * Blank strip kept down each side of a 3" receipt when it prints, in CSS px
+ * (≈5.3 mm). The layout fills the whole 72 mm band, but some 80 mm drivers print
+ * the page slightly enlarged from the left edge of the head, and the last few
+ * millimetres — the end of every amount — fell off the right. The left matches it
+ * so the receipt sits centred on the roll.
+ */
+const SIDE_SAFE_PX_3IN = 20;
+
+/** Whether this receipt is laid out for the 3" (72 mm) band. */
+const isThreeInch = (widthMm: number): boolean => widthMm > 60 && widthMm < 80;
+
 /** The receipt as rendered right now, with its pictures turned to ink — one copy's markup and size. */
 function receiptMarkup(node: HTMLElement): PrintedReceipt {
+  // Set on the live receipt, not the copy: narrower text can wrap onto more lines,
+  // and the page height below has to be measured with those lines in it.
+  const { paddingLeft, paddingRight } = node.style;
+  if (isThreeInch(node.getBoundingClientRect().width / CSS_PX_PER_MM)) {
+    node.style.paddingLeft = node.style.paddingRight = `${SIDE_SAFE_PX_3IN}px`;
+  }
+  try {
+    return measuredMarkup(node);
+  } finally {
+    node.style.paddingLeft = paddingLeft;
+    node.style.paddingRight = paddingRight;
+  }
+}
+
+function measuredMarkup(node: HTMLElement): PrintedReceipt {
   const clone = node.cloneNode(true) as HTMLElement;
   inkPicturesInto(clone, node);
   const box = node.getBoundingClientRect();
@@ -445,6 +472,8 @@ function thermalPrintDocument(receipts: PrintedReceipt[]): string {
     * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     .receipt { display: flex; justify-content: center; overflow: hidden; }
     .receipt > * { max-width: 100%; }
+    /* A wide logo is sized to the full band — keep it inside the receipt's padding. */
+    .receipt img { max-width: 100% !important; object-fit: contain; }
     .receipt + .receipt { break-before: page; page-break-before: always; }
   </style>
 </head>

@@ -15,7 +15,7 @@ import GlobalStyles from "@mui/material/GlobalStyles";
 import {
   Archive, ArrowRight, Building, Building2, Car, ChartColumn, Check, ChevronDown, Cloud,
   ConciergeBell, Cross, Droplet, Dumbbell, Ellipsis, Flower2, Gem, GraduationCap, Headphones,
-  Laptop, Menu as MenuIcon, Package, Pill, Plane, Printer, Receipt, Shield, ShieldCheck,
+  Laptop, Menu as MenuIcon, Package, Pill, Plane, Printer, Receipt, Shield,
   Shirt, ShoppingBag, Sofa, Sprout, Star, Truck, Users, Utensils, Wine, X, Zap,
   BadgePercent, Barcode, Boxes, Calculator, CalendarCheck, ClipboardList, Coins, CreditCard, FileText,
   IndianRupee, PieChart, MapPin, ShoppingCart, RefreshCw, Pause, Play, ChevronLeft, ChevronRight, MessageCircle, Clock, ListChecks, MonitorSmartphone, ScanLine, Smartphone, Sparkles, Store, Tag, TrendingUp, TriangleAlert, Wallet,
@@ -27,11 +27,12 @@ import {
   type Tone,
 } from "./landingTokens";
 import {
-  AppStoreBadge, ArrowLink, Container, CtaButton, Eyebrow, FloatCard, GooglePlayBadge, IconTile,
+  AppStoreBadge, ArrowLink, Container, CtaButton, Eyebrow, GooglePlayBadge, IconTile,
   DecorIcons, PatternLayer, ProductLogo, ReceiptEdge, SectionTitle, type DecorIcon,
 } from "./landingUi";
 import QRCode from "react-qr-code";
 import { PhoneMock } from "./landingPhone";
+import { A4Invoice, HeroScene, SCENE_H, SCENE_W } from "./heroVisual";
 import { FEATURE_SCREENS, SCREEN_BODY_H, SCREEN_W, type FeatureScreenKey } from "./featureScreens";
 import artPosBilling from "../../assets/Landingpage/new-theme/art-pos-billing.svg?raw";
 import artGstBg from "../../assets/Landingpage/new-theme/art-gst-bg.svg?raw";
@@ -50,7 +51,6 @@ import {
   REVEAL_TRANSITION, billingPattern, dotPattern, gridPattern, landingGlobalCss, observeReveals, reveal,
 } from "./landingMotion";
 
-import heroDevices from "../../assets/Landingpage/new-theme/hero-devices.png";
 import wordmarkLarge from "../../assets/Landingpage/new-theme/logo-wordmark-lg.svg";
 import wordmarkFooter from "../../assets/Landingpage/new-theme/logo-wordmark-footer.svg";
 import patternDots from "../../assets/Landingpage/new-theme/pattern-dots.svg";
@@ -98,7 +98,8 @@ const DECOR: Record<string, DecorIcon[]> = {
     // Hugging the outer edges: the hero content runs to 5vw from each side.
     { icon: IndianRupee, tone: "teal", pos: { left: "0.6%", top: "46%" }, size: 22, rotate: -10, tile: true },
     { icon: Calculator, tone: "amber", pos: { left: "1%", bottom: "12%" }, size: 26, rotate: 8 },
-    { icon: Sparkles, tone: "blue", pos: { left: "44%", top: "9%" }, size: 22, rotate: 0 },
+    // Clear of the centred heading: out at the side, level with it.
+    { icon: Sparkles, tone: "blue", pos: { left: "12%", top: "14%" }, size: 22, rotate: 0 },
     { icon: BadgePercent, tone: "coral", pos: { right: "0.6%", top: "36%" }, size: 22, rotate: 12, tile: true },
     { icon: Barcode, tone: "blue", pos: { right: "1%", bottom: "8%" }, size: 26, rotate: -6 },
   ],
@@ -331,11 +332,8 @@ function Navigation() {
 
 // ── Hero ─────────────────────────────────────────────────────────────────────
 
-const HERO_CHIPS: { label: string; icon: LucideIcon; tone: Tone }[] = [
-  { label: "Bill faster", icon: Receipt, tone: "coral" },
-  { label: "Track stock", icon: Package, tone: "teal" },
-  { label: "See the bigger picture", icon: ChartColumn, tone: "blue" },
-];
+/** Reassurances under the buttons (each also stated elsewhere on the page). */
+const HERO_TRUST = ["Works offline", "Free mobile app", "24/7 support"];
 
 /**
  * Mostly-white hero with the four brand colours as soft glows tucked into the corners:
@@ -353,6 +351,12 @@ const HERO_SHORT = "@media (min-width: 1200px) and (max-height: 660px)";
 
 function Hero() {
   const navigate = useNavigate();
+  // The drawn scene (A4 invoice · dashboard · phone · bill) scales to the column's width and, on desktop, to the height
+  // left under the copy, so the whole hero fits one screen. The bottom 12% runs off the section edge.
+  const { ref: sceneRef, width: sceneBoxW, vw, vh } = useStageSize();
+  const SCENE_SHOWN = 0.88;
+  let sceneScale = Math.min(1.12, sceneBoxW / SCENE_W);
+  if (vw >= 1200) sceneScale = Math.min(sceneScale, Math.max(0.66, (vh - NAV_HEIGHT - 404) / (SCENE_H * SCENE_SHOWN)));
   return (
     <Box
       component="section"
@@ -364,7 +368,8 @@ function Hero() {
         minHeight: { lg: `calc(100dvh - ${NAV_HEIGHT}px)` },
         display: { lg: "flex" },
         flexDirection: "column",
-        justifyContent: "center",
+        // The scene sits on the section's bottom edge and runs off it.
+        justifyContent: "flex-end",
         // A soft four-colour wash under the corner glows: blue → teal across the top, coral → amber along the bottom.
         background: `linear-gradient(135deg, ${C.blue50} 0%, ${C.white} 38%, ${C.white} 58%, ${C.teal50} 100%), ${C.white}`,
       }}
@@ -395,38 +400,18 @@ function Hero() {
       <Container
         sx={{
           display: "flex",
-          flexDirection: { xs: "column", lg: "row" },
+          flexDirection: "column",
           alignItems: "center",
-          justifyContent: "space-between",
-          gap: { xs: 5, lg: "40px", xl: "64px" },
-          py: { xs: 5, md: 7, lg: "32px" },
-          [HERO_SHORT]: { py: "20px" },
-          // Same full-width column as the features grid, so edges line up on large screens.
-          maxWidth: { lg: 1800 },
-          px: { xs: "16px", sm: "24px", md: "32px", lg: "max(32px, 4vw)" },
+          gap: { xs: 5, lg: "32px" },
+          pt: { xs: 5, md: 7, lg: "40px" },
+          pb: 0,
+          [HERO_SHORT]: { pt: "20px", gap: "20px" },
+          // Wider than the other sections, so the product scene can grow on large monitors.
+          maxWidth: { lg: 1660 },
         }}
       >
-        {/* Copy */}
-        <Box
-          sx={{
-            flex: { lg: "1 1 0" },
-            minWidth: 0,
-            display: "flex",
-            flexDirection: "column",
-            gap: "22px",
-            [HERO_SHORT]: { gap: "12px" },
-            alignItems: { xs: "center", lg: "flex-start" },
-            textAlign: { xs: "center", lg: "left" },
-            maxWidth: { xs: 640, lg: "none" },
-          }}
-        >
-          <Box {...reveal(0)} sx={{ display: "inline-flex", alignItems: "center", gap: "8px", px: { xs: "12px", sm: "14px" }, py: "8px", bgcolor: C.white, border: `1px solid ${C.border}`, borderRadius: 999, color: C.blue600, "& svg": { flexShrink: 0 } }}>
-            <ShieldCheck size={16} strokeWidth={2} aria-hidden />
-            <Typography sx={{ fontFamily: FONT, fontWeight: 600, fontSize: { xs: 11.5, sm: 13 }, lineHeight: "18px", color: C.navy800, whiteSpace: { sm: "nowrap" } }}>
-              Trusted by 1,00,000+ Businesses Across India
-            </Typography>
-          </Box>
-
+        {/* Copy, centred */}
+        <Box sx={{ display: "flex", flexDirection: "column", alignItems: "center", textAlign: "center", gap: "20px", [HERO_SHORT]: { gap: "12px" }, maxWidth: 1080 }}>
           <Typography
             component="h1"
             id="hero-heading"
@@ -436,101 +421,55 @@ function Hero() {
               fontWeight: 800,
               color: C.navy900,
               m: 0,
-              fontSize: { xs: 36, sm: 46, lg: 56, xl: 64 },
-              lineHeight: { xs: "44px", sm: "54px", lg: "64px", xl: "72px" },
-              letterSpacing: { xs: "-0.8px", lg: "-1.3px" },
+              fontSize: { xs: 34, sm: 44, lg: 54, xl: 60 },
+              lineHeight: { xs: "42px", sm: "52px", lg: "62px", xl: "68px" },
+              letterSpacing: { xs: "-0.8px", lg: "-1.4px" },
+              textWrap: "balance",
               "& > span": { display: "block" },
-              // Large monitors (QHD and up): one more step so the hero doesn't look lost in the space.
-              "@media (min-width: 2200px)": { fontSize: 72, lineHeight: "80px" },
-              [HERO_SHORT]: { fontSize: 44, lineHeight: "52px" },
+              "@media (min-width: 2200px)": { fontSize: 68, lineHeight: "76px" },
+              [HERO_SHORT]: { fontSize: 42, lineHeight: "50px" },
             }}
           >
-            <span>Smart Billing &amp;</span>
-            <span>Business Management</span>
-            <Box
-              component="span"
-              sx={{
-                // The gradient is mirrored and drawn at 200% so a slow back-and-forth shimmer never shows a seam.
-                backgroundImage: `linear-gradient(90deg, ${C.blue600}, ${C.teal600}, ${C.amber500}, ${C.coral500}, ${C.amber500}, ${C.teal600}, ${C.blue600})`,
-                backgroundSize: "200% 100%",
-                backgroundClip: "text",
-                WebkitBackgroundClip: "text",
-                color: "transparent",
-                width: "fit-content",
-                mx: { xs: "auto", lg: 0 },
-                animation: "lp-shine 8s ease-in-out infinite alternate",
-              }}
-            >
+            <span>Smart Billing &amp; Business Management</span>
+            {/* Brand blue, the same as the primary button, so the promise and the action read together. */}
+            <Box component="span" sx={{ color: C.blue600 }}>
               All in One Platform
             </Box>
           </Typography>
 
-          <Typography {...reveal(2)} sx={{ fontFamily: FONT, fontSize: { xs: 17, sm: 19 }, lineHeight: { xs: "27px", sm: "32px" }, color: C.ink600, maxWidth: 600, "@media (min-width: 2200px)": { fontSize: 21, lineHeight: "34px", maxWidth: 640 }, [HERO_SHORT]: { fontSize: 16, lineHeight: "26px" } }}>
+          <Typography {...reveal(2)} sx={{ fontFamily: FONT, fontSize: { xs: 16, sm: 18 }, lineHeight: { xs: "26px", sm: "29px" }, color: C.ink600, maxWidth: 580, [HERO_SHORT]: { fontSize: 16, lineHeight: "26px" } }}>
             Bill, manage, analyse and grow your business effortlessly with one powerful platform. No tech skills required.
           </Typography>
 
-          <Box {...reveal(3)} sx={{ display: "flex", flexDirection: { xs: "column", sm: "row" }, gap: "14px", width: { xs: "100%", sm: "auto" } }}>
+          <Box {...reveal(3)} sx={{ display: "flex", flexDirection: { xs: "column", sm: "row" }, gap: "12px", width: { xs: "100%", sm: "auto" }, mt: "4px" }}>
             <CtaButton size="lg" withArrow onClick={() => navigate("/signup")}>Start Free Trial</CtaButton>
             <CtaButton size="lg" variant="secondary" onClick={() => navigate("/signup")}>Book a Demo</CtaButton>
           </Box>
 
-          <Box component="ul" {...reveal(4)} sx={{ display: "flex", flexWrap: "wrap", justifyContent: { xs: "center", lg: "flex-start" }, gap: { xs: "12px 18px", sm: "22px" }, listStyle: "none", m: 0, p: 0 }}>
-            {HERO_CHIPS.map((c) => (
-              <Box component="li" key={c.label} sx={{ display: "flex", alignItems: "center", gap: "8px" }}>
-                <IconTile icon={c.icon} tone={c.tone} size={28} iconSize={14} radius={8} />
-                <Typography sx={{ fontFamily: FONT, fontWeight: 600, fontSize: 13, lineHeight: "18px", color: C.navy800, whiteSpace: "nowrap" }}>{c.label}</Typography>
+          <Box component="ul" {...reveal(4)} sx={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: { xs: "10px 18px", sm: "26px" }, listStyle: "none", m: 0, p: 0 }}>
+            {HERO_TRUST.map((label) => (
+              <Box component="li" key={label} sx={{ display: "flex", alignItems: "center", gap: "7px" }}>
+                <Check size={15} color={C.teal600} strokeWidth={2.75} aria-hidden />
+                <Typography sx={{ fontFamily: FONT, fontWeight: 600, fontSize: 13.5, lineHeight: "18px", color: C.navy800, whiteSpace: "nowrap" }}>{label}</Typography>
               </Box>
             ))}
           </Box>
         </Box>
 
-        {/* Product visual */}
-        {/*
-          Grows with the screen width on desktop (768px at 1920, up to 900px), but is also capped by the
-          screen height so the whole hero, paper-cut edge included, stays on one screen on short laptops.
-        */}
-        <Box
-          {...reveal(2)}
-          sx={{
-            width: { xs: "100%", lg: "clamp(540px, min(43vw, calc((100dvh - 210px) * 1.48)), 960px)" },
-            maxWidth: { xs: 600, lg: "none" },
-            flexShrink: 0,
-            display: "flex",
-            flexDirection: "column",
-            alignItems: "center",
-            gap: "16px",
-          }}
-        >
-          {/*
-            The devices image fills the lower 81.5% of the frame (its own 1.742 aspect ratio); the two top
-            callout cards sit in the free strip above it, so they never cover the screens.
-            Phones: no cards, so the frame shrinks to the image itself.
-          */}
-          <Box sx={{ position: "relative", width: "100%", aspectRatio: { xs: "1655 / 950", sm: "600 / 423" } }}>
-            <Box
-              component="img"
-              src={heroDevices}
-              alt="Zodu Billing on desktop, tablet and phone"
-              fetchPriority="high"
-              sx={{ position: "absolute", left: 0, top: { xs: 0, sm: "18.5%" }, width: "100%", height: { xs: "100%", sm: "81.5%" }, objectFit: "contain" }}
-            />
-            <Box sx={{ position: "absolute", left: "2%", top: 0, display: { xs: "none", sm: "block" } }}>
-              <FloatCard icon={Receipt} tone="coral" title="Billing, simplified" subtitle="Scan. Bill. Done." />
-            </Box>
-            <Box sx={{ position: "absolute", right: 0, top: 0, display: { xs: "none", sm: "block" } }}>
-              <FloatCard icon={Package} tone="teal" title="Stock in sync" subtitle="Across every store" />
+        {/* Product scene (tablet and up); phones see the A4 invoice beside the app. */}
+        <Box ref={sceneRef} {...reveal(3)} sx={{ width: "100%", display: { xs: "none", sm: "flex" }, justifyContent: "center" }}>
+          <Box role="img" aria-label="Zodu Billing on an A4 GST invoice with items from many industries, the web dashboard, the mobile app and a printed bill"
+            sx={{ width: SCENE_W * sceneScale, height: Math.round(SCENE_H * sceneScale * SCENE_SHOWN), flexShrink: 0,
+              // Cut only at the bottom (where it runs off the section); the tilted bill and shadows may spill sideways.
+              clipPath: "inset(-80px -120px 0 -120px)" }}>
+            <Box sx={{ width: SCENE_W, height: SCENE_H, transform: `scale(${sceneScale})`, transformOrigin: "top left" }}>
+              <HeroScene />
             </Box>
           </Box>
-          {/* Third callout shares the row with the store badges: side by side, never stacked on top of them. */}
-          <Box sx={{ width: "100%", display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: { xs: "center", sm: "space-between" }, gap: "12px" }}>
-            <Box sx={{ display: { xs: "none", sm: "block" } }}>
-              <FloatCard icon={ChartColumn} tone="amber" title="Insights at a glance" subtitle="Your business, connected" />
-            </Box>
-            <Box sx={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: "12px" }}>
-              <GooglePlayBadge href={PLAY_STORE_URL} />
-              <AppStoreBadge href={APP_STORE_URL} />
-            </Box>
-          </Box>
+        </Box>
+        <Box aria-hidden {...reveal(3)} sx={{ display: { xs: "flex", sm: "none" }, justifyContent: "center", alignItems: "flex-end", pb: "28px" }}>
+          <A4Invoice width={206} />
+          <Box sx={{ ml: "-4px", zIndex: 1 }}><PhoneMock width={116} /></Box>
         </Box>
       </Container>
     </Box>

@@ -5,7 +5,7 @@ import { Box, Typography } from "@mui/material";
 import { Bell, ChartColumn, Ellipsis, FileText, House, Package, Plus, Wallet, type LucideIcon } from "lucide-react";
 
 import { C, FONT } from "./landingTokens";
-import wordmarkLarge from "../../assets/Landingpage/new-theme/logo-wordmark-lg.svg";
+import { ProductLogo } from "./landingUi";
 
 const ACTIONS: { label: string; icon: LucideIcon; fg: string; bg: string }[] = [
   { label: "New Invoice", icon: FileText, fg: C.coral500, bg: C.coral50 },
@@ -66,7 +66,8 @@ export function PhoneMock({ width = 260 }: { width?: number }) {
 
           {/* App header */}
           <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mt: "4px", mb: "10px" }}>
-            <Box component="img" src={wordmarkLarge} alt="" sx={{ height: 18, width: "auto" }} />
+            {/* The Billing product logo, as in the navbar. */}
+            <Box sx={{ ml: "-6px" }}><ProductLogo scale={0.5} /></Box>
             <Box sx={{ position: "relative", width: 30, height: 30, borderRadius: "10px", bgcolor: C.white, display: "grid", placeItems: "center", boxShadow: "0 1px 3px rgba(11,27,63,0.08)" }}>
               <Bell size={15} color={C.navy900} strokeWidth={2} />
               <Box sx={{ position: "absolute", top: 6, right: 7, width: 6, height: 6, borderRadius: "50%", bgcolor: C.coral500 }} />
