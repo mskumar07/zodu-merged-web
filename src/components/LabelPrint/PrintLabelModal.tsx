@@ -316,18 +316,10 @@ function PrintLabelBody({ onClose, useDataSource }: { onClose: () => void; useDa
             )}
           </Box>
 
-          <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mt: 1 }}>
-            <Typography sx={{ fontSize: 13 }}>
-              {selected.size} item{selected.size === 1 ? '' : 's'} selected
-              {total !== undefined ? ` · ${total} total` : ''}
-            </Typography>
-            <FormControlLabel
-              disabled={selectingAll || !items.length}
-              control={<Checkbox size="small" checked={allLoadedSelected && !hasNextPage} onChange={toggleAll}
-                sx={{ '&.Mui-checked': { color: RED } }} />}
-              label={<Typography sx={{ fontSize: 13 }}>Select All</Typography>}
-            />
-          </Box>
+          <Typography sx={{ fontSize: 13, mt: 1 }}>
+            {selected.size} item{selected.size === 1 ? '' : 's'} selected
+            {total !== undefined ? ` · ${total} total` : ''}
+          </Typography>
         </Box>
 
         {/* ── Right: display options + preview ── */}

@@ -219,7 +219,7 @@ async function fetchCategoriesPage(
     const { data } = await http.get<CategoryFilterPage>(
       `${API_BASE}/${getRoute()}/get/category/${zoduId}/${branchId}`,
       {
-        params: { type: types, page, limit },
+        params: { type: types, page, limit: 100 },
         }
     );
     const rows = data.Data ?? data.data ?? [];
@@ -812,13 +812,13 @@ export interface CategoryListPage {
 }
 
 /**
- * GET /retail/get/category/:zodu_id/:branch_id?type=S&type=M&page=N&limit=10
+ * GET /retail/get/category/:zodu_id/:branch_id?type=S&type=M&page=N&limit=100
  * type = comma-separated codes split into repeated query params, e.g. "S,M" → type=S&type=M
  */
 async function fetchCategoryPage(
   page:       number,
   type:       string,
-  limit = 10,
+  limit = 100,
   activeOnly = false,
   categoryName = ""
 ): Promise<CategoryListPage> {
@@ -843,7 +843,7 @@ export function useInfiniteCategoryList(enabled = true, type = "S,M", activeOnly
   const { zoduId, branchId } = useTenantContext();
   return useInfiniteQuery({
     queryKey:         ["menu", "categoryList", zoduId, branchId, type, activeOnly, categoryName],
-    queryFn:          ({ pageParam = 1 }) => fetchCategoryPage(pageParam as number, type, 10, activeOnly, categoryName),
+    queryFn:          ({ pageParam = 1 }) => fetchCategoryPage(pageParam as number, type, 100, activeOnly, categoryName),
     initialPageParam: 1,
     getNextPageParam: (lastPage) => {
       const { current_page, total_pages } = lastPage.pagination;
