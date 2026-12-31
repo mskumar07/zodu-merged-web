@@ -53,7 +53,7 @@ import KeyboardArrowUpIcon from "@mui/icons-material/KeyboardArrowUp";
 import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
 import { useLocation } from "react-router-dom";
 import { toast } from "react-toastify";
-import { attendanceUrl, checklistUrl, crmUrl } from "@config/apps";
+import { MY_APPS_ENABLED, attendanceUrl, checklistUrl, crmUrl } from "@config/apps";
 
 // Two overlapping bills with a rupee mark, drawn as strokes so it follows the icon colour
 const BillingIcon = () => (
@@ -438,38 +438,40 @@ export default function Sidebar({ mobileOpen = false, onMobileClose }: SidebarPr
       </List>
 
       {/* MY APPS */}
-      <Box sx={{ flexGrow: 1, px: 1.25, mt: 1.5, display: expanded ? "block" : "none" }}>
-        <Divider sx={{ mb: 1.5 }} />
-        <Typography sx={{ px: 1.25, mb: 0.5, fontSize: 12, fontWeight: 700, letterSpacing: "0.04em", color: "rgb(17, 24, 39)" }}>
-          MY APPS
-        </Typography>
-        {myApps.map((app) => (
-          <ListItemButton
-            key={app.accent}
-            disableRipple
-            onClick={() => {
-              if (app.path) {
-                navigate(app.path);
-                if (isMobile) onMobileClose?.();
-              } else if (app.url) window.location.assign(app.url(zoduId, branchId));
-              else toast.success(`zodu ${app.accent} is coming soon.`);
-            }}
-            sx={{ borderRadius: 1, minHeight: 40, px: 1.25, gap: 1.5, "&:hover": { bgcolor: theme.palette.action.hover } }}
-          >
-            {/* Apps with a logo show the full SVG wordmark; the rest an icon + "zodu <App>". */}
-            {app.logo ? (
-              <Box component="img" src={app.logo} alt={`zodu ${app.accent}`} sx={{ height: app.logoHeight ?? 36, width: "auto", maxWidth: "100%", display: "block" }} />
-            ) : (
-              <>
-                <Box sx={{ display: "flex", flexShrink: 0, color: "rgb(17, 24, 39)", "& svg": { fontSize: 24 } }}>{app.icon}</Box>
-                <Typography sx={{ fontSize: 15, fontWeight: 800, color: "rgb(17, 24, 39)", letterSpacing: "-0.01em", whiteSpace: "nowrap" }}>
-                  zodu <Box component="span" sx={{ color: "#E8002D" }}>{app.accent}</Box>
-                </Typography>
-              </>
-            )}
-          </ListItemButton>
-        ))}
-      </Box>
+      {MY_APPS_ENABLED && (
+        <Box sx={{ flexGrow: 1, px: 1.25, mt: 1.5, display: expanded ? "block" : "none" }}>
+          <Divider sx={{ mb: 1.5 }} />
+          <Typography sx={{ px: 1.25, mb: 0.5, fontSize: 12, fontWeight: 700, letterSpacing: "0.04em", color: "rgb(17, 24, 39)" }}>
+            MY APPS
+          </Typography>
+          {myApps.map((app) => (
+            <ListItemButton
+              key={app.accent}
+              disableRipple
+              onClick={() => {
+                if (app.path) {
+                  navigate(app.path);
+                  if (isMobile) onMobileClose?.();
+                } else if (app.url) window.location.assign(app.url(zoduId, branchId));
+                else toast.success(`zodu ${app.accent} is coming soon.`);
+              }}
+              sx={{ borderRadius: 1, minHeight: 40, px: 1.25, gap: 1.5, "&:hover": { bgcolor: theme.palette.action.hover } }}
+            >
+              {/* Apps with a logo show the full SVG wordmark; the rest an icon + "zodu <App>". */}
+              {app.logo ? (
+                <Box component="img" src={app.logo} alt={`zodu ${app.accent}`} sx={{ height: app.logoHeight ?? 36, width: "auto", maxWidth: "100%", display: "block" }} />
+              ) : (
+                <>
+                  <Box sx={{ display: "flex", flexShrink: 0, color: "rgb(17, 24, 39)", "& svg": { fontSize: 24 } }}>{app.icon}</Box>
+                  <Typography sx={{ fontSize: 15, fontWeight: 800, color: "rgb(17, 24, 39)", letterSpacing: "-0.01em", whiteSpace: "nowrap" }}>
+                    zodu <Box component="span" sx={{ color: "#E8002D" }}>{app.accent}</Box>
+                  </Typography>
+                </>
+              )}
+            </ListItemButton>
+          ))}
+        </Box>
+      )}
       {/* Collapsed billing rail: keep the logout pinned to the bottom. */}
       {!expanded && <Box sx={{ flexGrow: 1 }} />}
       </Box>

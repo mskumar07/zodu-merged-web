@@ -490,7 +490,7 @@ import { loadBranchSession } from './loadBranchSession';
 import { notifyIfBranchExpired } from '@utils/subscriptionGuard';
 import { consumePendingSignup } from '@utils/pendingSignup';
 import AuthLayout from './AuthLayout';
-import { returnTarget } from '@config/apps';
+import { MY_APPS_ENABLED, returnTarget } from '@config/apps';
 import { refreshSession } from '@utils/authSession';
 
 // The server answers every bad-credential case with the same message on purpose;
@@ -574,16 +574,19 @@ const ZoduLoginPage: React.FC = () => {
   // once signed in they go back to it, not to My Apps.
   const location = useLocation();
   const returnTo = useMemo(() => returnTarget(location.search), [location.search]);
-  const goOn = () => {
+  // `posPath` is where to go when My Apps is off (production).
+  const goOn = (posPath = '/dashboard', state?: object) => {
     if (returnTo) window.location.assign(returnTo.url);
-    else navigate('/apps', { replace: true });
+    else if (MY_APPS_ENABLED) navigate('/apps', { replace: true });
+    else navigate(posPath, { replace: true, state });
   };
 
-  // Already signed in (e.g. /login opened while logged in): My Apps, or back to the app that asked.
+  // Already signed in (e.g. /login opened while logged in): My Apps (dashboard in
+  // production), or back to the app that asked.
   useEffect(() => {
     if (!isAuthenticated) return;
     if (!returnTo) {
-      navigate('/apps', { replace: true });
+      navigate(MY_APPS_ENABLED ? '/apps' : '/dashboard', { replace: true });
       return;
     }
     // Only with a live session: a stale one stored here would send the user back
@@ -743,8 +746,9 @@ const ZoduLoginPage: React.FC = () => {
       }
 
       // My Apps first: zodu POS goes on to the branch picker from there, and
-      // Attendance (and a return to it) picks the branch itself.
-      goOn();
+      // Attendance (and a return to it) picks the branch itself. With My Apps
+      // off, straight to the picker.
+      goOn('/select-branch', { companies });
     } catch (err) {
       setError(loginErrorMessage(err));
     }

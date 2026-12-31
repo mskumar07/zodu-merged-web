@@ -22,6 +22,8 @@ import ZoduLoginPage from "@pages/auth/Login";
 import ZoduSignupPage from "@pages/auth/Signup";
 import SelectBranch from "@pages/auth/SelectBranch";
 import MyApps from "@pages/auth/MyApps";
+import { Navigate } from "react-router-dom";
+import { MY_APPS_ENABLED } from "@config/apps";
 import ProtectedRoute from "./ProtectedRoute";
 import ZoduLandingPage from "@pages/landingPage/ZodulandingPage";
 import Setting from "@pages/Settings/Setting";
@@ -116,11 +118,12 @@ export const routes = [
   { path: "/login", element: <ZoduLoginPage /> },
   { path: "/signup", element: <ZoduSignupPage /> },
   // After signing in: zodu POS (this app) or zodu Attendance (its own subdomain).
+  // Production has no My Apps: an old bookmark or typed URL lands on the dashboard.
   {
     path: "/apps",
     element: (
       <ProtectedRoute>
-        <MyApps />
+        {MY_APPS_ENABLED ? <MyApps /> : <Navigate to="/dashboard" replace />}
       </ProtectedRoute>
     ),
   },
