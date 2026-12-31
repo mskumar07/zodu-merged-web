@@ -10,7 +10,15 @@
  * Attendance and Checklist origins in the gateway's CORS_ORIGINS.
  */
 
-const trimUrl = (v: unknown, fallback: string) => String(v ?? fallback).trim().replace(/\/+$/, "");
+/**
+ * The My Apps screen (/apps) and the sidebar's MY APPS list. Off in the
+ * production build only (`npm run build:prod`, or `vite build` with no mode):
+ * there, sign-in goes straight to zodu POS. On for local and UAT
+ * (`npm run build:uat`).
+ */
+export const MY_APPS_ENABLED: boolean = import.meta.env.MODE !== "production";
+
+const trimUrl =(v: unknown, fallback: string) => String(v ?? fallback).trim().replace(/\/+$/, "");
 
 /** zodu Attendance (separate deployment, on a subdomain). */
 // Set per mode in .env.development / .env.uat / .env.production. The fallback
