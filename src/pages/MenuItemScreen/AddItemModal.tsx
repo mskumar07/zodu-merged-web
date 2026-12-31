@@ -141,7 +141,7 @@ const AddItemModal: React.FC<AddItemModalProps> = ({ open, onClose, onSave, edit
     setImagePreview(editItem?.item_img ?? null);
     setImageFile(null);
     setImageDeleting(false);
-    const loadedType: 'product' | 'service' = editItem?.item_type === 'S' ? 'product' : 'service';
+    const loadedType: 'product' | 'service' = editItem?.item_type === 'S' ? 'service' : 'product';
     const loadedCategory = editItem?.category_id ? String(editItem.category_id) : '';
     categoryCacheRef.current = { product: '', service: '' };
     categoryCacheRef.current[loadedType] = loadedCategory;
@@ -155,8 +155,8 @@ const AddItemModal: React.FC<AddItemModalProps> = ({ open, onClose, onSave, edit
   const getInitialValues = () => {
     if (!editItem) return INITIAL_VALUES;
     return {
-      serviceType:   (editItem.item_type === 'S' ? 'product' : 'service') as 'product' | 'service',
-      inventoryType: 'sellable' as 'sellable' | 'raw',
+      serviceType:   (editItem.item_type === 'S' ? 'service' : 'product') as 'product' | 'service',
+      inventoryType: (editItem.inventory === 'R' ? 'raw' : 'sellable') as 'sellable' | 'raw',
       itemId:        editItem.item_id         ?? '',      // ← pre-fill in edit mode
       name:          editItem.item_name       ?? '',
       description:   editItem.description     ?? '',
@@ -184,7 +184,9 @@ const AddItemModal: React.FC<AddItemModalProps> = ({ open, onClose, onSave, edit
 
       const payload = {
         item_id:        itemId,
-        item_type:      values.serviceType === 'product' ? 'S' as const : 'P' as const,
+        item_type:      values.serviceType === 'product' ? 'P' as const : 'S' as const,
+        // The Inventory switch is hidden for a service, which is always sellable.
+        inventory:      values.serviceType === 'product' && values.inventoryType === 'raw' ? 'R' as const : 'S' as const,
         item_name:      itemName,
         description:    values.description.trim() || null,
         category_id:    values.category     ? Number(values.category)     : null,

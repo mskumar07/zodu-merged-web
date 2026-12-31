@@ -70,7 +70,8 @@ export interface AddCategoryPayload {
 }
 
 export interface AddMenuItemPayload {
-  item_type:      "S" | "P";
+  item_type:      "P" | "S";   // P = Product, S = Service
+  inventory:      "S" | "R";   // S = Sellable, R = Raw material
   item_name:      string;
   description:    string | null;
   category_id:    number | null;
@@ -99,6 +100,7 @@ export interface MenuItem {
   zodu_id:          string;
   branch_id:        string;
   item_type:        string;
+  inventory?:       string;
   item_name:        string;
   // Absent entirely when the item has no description — never null or "".
   description?:     string;
@@ -141,6 +143,7 @@ export interface MenuItemListParams {
   category_id?:   number;
   category_ids?:  number[];
   item_type?:     "S" | "P";
+  inventory?:     "S" | "R";
   status?:        "active" | "inactive";
   page?:          number;
   limit?:         number;
@@ -335,7 +338,7 @@ export async function fetchMenuItems(
       item_id:         m.menu_id,
       zodu_id:         zoduId ?? "",
       branch_id:       branchId ?? "",
-      item_type:       m.menu_type ?? "S",
+      item_type:       m.menu_type ?? "P",
       item_name:       m.menu_name,
       description:     m.description,
       category_id:     m.category_id ?? null,
@@ -370,6 +373,7 @@ export async function fetchMenuItems(
         search:      params.search      || undefined,
         category_id: params.category_ids || [],
         item_type:   params.item_type   || undefined,
+        inventory:   params.inventory   || undefined,
         status:      params.status      || undefined,
         page:        params.page        ?? 1,
         limit:       params.limit       ?? 20,
