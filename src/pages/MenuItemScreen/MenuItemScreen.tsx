@@ -128,8 +128,8 @@ function MenuItemScreen() {
   const queryParams = useMemo<Omit<MenuItemListParams, 'page'>>(() => ({
     search:        searchQuery || undefined,
     category_ids:  selectedCategories.length ? selectedCategories : undefined,
-    item_type:     activeTab === 'sellable' ? 'S'
-                 : activeTab === 'raw'      ? 'P'
+    inventory:     activeTab === 'sellable' ? 'S'
+                 : activeTab === 'raw'      ? 'R'
                  : undefined,
     status: 'active',
     limit:  40,
