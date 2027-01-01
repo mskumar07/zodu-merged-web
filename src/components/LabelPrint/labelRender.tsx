@@ -2,6 +2,7 @@ import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import QRCode from 'react-qr-code';
 import JsBarcode from 'jsbarcode';
+import { companyStrokeMm, fitHeader, stackedFontMm } from './labelFit';
 
 // ─── Types ────────────────────────────────────────────────────
 
@@ -9,6 +10,7 @@ export type CodeType = 'qr' | 'code128' | 'ean13';
 export type LabelType = 1 | 2;
 
 export interface LabelOptions {
+  showCompany: boolean;
   showCode: boolean;
   showName: boolean;
   showPrice: boolean;
@@ -36,7 +38,7 @@ export const LABEL_SIZES: LabelSize[] = [
 ];
 
 export const DEFAULT_LABEL_OPTIONS: LabelOptions = {
-  showCode: true, showName: true, showPrice: true,
+  showCompany: true, showCode: true, showName: true, showPrice: true,
   showCategory: false, showLogo: false, showBorder: false,
 };
 
@@ -92,6 +94,8 @@ interface LabelViewProps {
   options: LabelOptions;
   size: LabelSize;
   logoUrl?: string;
+  /** Printed across the top of the label. */
+  companyName?: string;
 }
 
 const fmtPrice = (n: number) =>
@@ -132,21 +136,39 @@ function CodeGraphic({ item, codeType, boxW, boxH }: {
 }
 
 export const LabelView = React.memo(function LabelView(
-  { item, codeType, labelType, options, size, logoUrl }: LabelViewProps,
+  { item, codeType, labelType, options, size, logoUrl, companyName }: LabelViewProps,
 ) {
   const { w, h } = size;
   // Label printers can't print right up to the edge (about 1.5–2 mm is lost on
   // every side), so content keeps a 2 mm minimum margin instead of being clipped.
   const pad = Math.max(2, h * 0.06);
   const innerW = w - pad * 2;
-  const innerH = h - pad * 2;
+  const fullH = h - pad * 2;
   const horizontal = labelType === 2;
 
+  // The company name heads the label over its full width; the code and text are
+  // arranged in what is left under it.
+  const company = options.showCompany ? (companyName ?? '').trim() : '';
+  const header = company ? fitHeader(company, innerW, fullH, !horizontal) : null;
+  const innerH = header ? fullH - header.heightMm - header.gapMm : fullH;
+
   // Type 2: code on the left, text on the right. Type 1: code on top, text below.
+  // Under a header there is less height, so stacked text shrinks to what is left.
+  const stackedUnderHeader = !horizontal && !!header;
   const codeW = horizontal ? Math.min(innerH, innerW * 0.45) : innerW;
-  const codeH = horizontal ? innerH : innerH * 0.55;
+  const gap = stackedUnderHeader ? pad / 2 : pad;
+  const lineGap = h * 0.015;
+  const codeH = horizontal ? innerH : innerH * (stackedUnderHeader ? 0.5 : 0.55);
   // Scales with the label, capped so the 100 x 75 label doesn't get poster-size text.
-  const fs = Math.min(4.2, Math.max(1.8, h * 0.08));
+  const maxFs = Math.min(4.2, Math.max(1.8, h * 0.08));
+  const fs = stackedUnderHeader
+    ? stackedFontMm({
+      maxFs, width: innerW, height: innerH - codeH - gap, lineGap,
+      code: options.showCode, name: options.showName ? item.name : '',
+      category: options.showCategory && !!item.category, price: options.showPrice,
+      logoMm: options.showLogo && logoUrl ? h * 0.14 : 0,
+    })
+    : maxFs;
 
   const text: React.CSSProperties = {
     margin: 0, lineHeight: 1.15, overflow: 'hidden', color: '#000',
@@ -156,36 +178,51 @@ export const LabelView = React.memo(function LabelView(
   return (
     <div style={{
       width: `${w}mm`, height: `${h}mm`, boxSizing: 'border-box', padding: `${pad}mm`,
-      background: '#fff', overflow: 'hidden', display: 'flex',
-      flexDirection: horizontal ? 'row' : 'column', alignItems: 'center', gap: `${pad}mm`,
+      background: '#fff', overflow: 'hidden', display: 'flex', flexDirection: 'column',
     }}>
-      <CodeGraphic item={item} codeType={codeType} boxW={codeW} boxH={codeH} />
+      {header && (
+        <p style={{
+          ...text, flexShrink: 0, textAlign: 'center', marginBottom: `${header.gapMm}mm`,
+          fontSize: `${header.fontMm}mm`, fontWeight: 700,
+          // Bold alone is hardly thicker than regular on a 203 dpi head.
+          WebkitTextStroke: `${companyStrokeMm(header.fontMm)}mm #000`,
+          ...(header.lines === 1
+            ? { whiteSpace: 'nowrap' }
+            : { display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical' }),
+        }}>{company}</p>
+      )}
       <div style={{
-        flex: 1, minWidth: 0, minHeight: 0, display: 'flex', flexDirection: 'column',
-        justifyContent: 'center', gap: `${h * 0.015}mm`,
-        textAlign: horizontal ? 'left' : 'center', width: horizontal ? undefined : '100%',
+        flex: 1, minHeight: 0, display: 'flex',
+        flexDirection: horizontal ? 'row' : 'column', alignItems: 'center', gap: `${gap}mm`,
       }}>
-        {options.showLogo && logoUrl && (
-          <img src={logoUrl} alt="" style={{
-            height: `${h * 0.14}mm`, maxWidth: '100%', objectFit: 'contain',
-            alignSelf: horizontal ? 'flex-start' : 'center',
-          }} />
-        )}
-        {options.showCode && (
-          <p style={{ ...text, fontSize: `${fs}mm`, fontWeight: 700 }}>{item.code}</p>
-        )}
-        {options.showName && (
-          <p style={{
-            ...text, fontSize: `${fs}mm`, display: '-webkit-box',
-            WebkitLineClamp: 2, WebkitBoxOrient: 'vertical',
-          }}>{item.name}</p>
-        )}
-        {options.showCategory && item.category && (
-          <p style={{ ...text, fontSize: `${fs * 0.85}mm`, color: '#444' }}>{item.category}</p>
-        )}
-        {options.showPrice && (
-          <p style={{ ...text, fontSize: `${fs * 1.1}mm`, fontWeight: 700 }}>{fmtPrice(item.price)}</p>
-        )}
+        <CodeGraphic item={item} codeType={codeType} boxW={codeW} boxH={codeH} />
+        <div style={{
+          flex: 1, minWidth: 0, minHeight: 0, display: 'flex', flexDirection: 'column',
+          justifyContent: 'center', gap: `${lineGap}mm`,
+          textAlign: horizontal ? 'left' : 'center', width: horizontal ? undefined : '100%',
+        }}>
+          {options.showLogo && logoUrl && (
+            <img src={logoUrl} alt="" style={{
+              height: `${h * 0.14}mm`, maxWidth: '100%', objectFit: 'contain',
+              alignSelf: horizontal ? 'flex-start' : 'center',
+            }} />
+          )}
+          {options.showCode && (
+            <p style={{ ...text, fontSize: `${fs}mm`, fontWeight: 700 }}>{item.code}</p>
+          )}
+          {options.showName && (
+            <p style={{
+              ...text, fontSize: `${fs}mm`, display: '-webkit-box',
+              WebkitLineClamp: 2, WebkitBoxOrient: 'vertical',
+            }}>{item.name}</p>
+          )}
+          {options.showCategory && item.category && (
+            <p style={{ ...text, fontSize: `${fs * 0.85}mm`, color: '#444' }}>{item.category}</p>
+          )}
+          {options.showPrice && (
+            <p style={{ ...text, fontSize: `${fs * 1.1}mm`, fontWeight: 700 }}>{fmtPrice(item.price)}</p>
+          )}
+        </div>
       </div>
     </div>
   );
