@@ -108,7 +108,9 @@ function PrintLabelBody({ onClose, useDataSource }: { onClose: () => void; useDa
 
   const { zoduId } = useTenantContext();
   const companies = useAppSelector(AllCompanies);
-  const logoUrl = companies.find((c) => c.zodu_id === zoduId)?.company_logo_url ?? '';
+  const company = companies.find((c) => c.zodu_id === zoduId);
+  const logoUrl = company?.company_logo_url ?? '';
+  const companyName = company?.restaurant_name || company?.company_name || '';
 
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => () => { if (debounceRef.current) clearTimeout(debounceRef.current); }, []);
@@ -191,7 +193,9 @@ function PrintLabelBody({ onClose, useDataSource }: { onClose: () => void; useDa
   const handlePrint = async () => {
     setPrinting(true);
     try {
-      await printLabels([...selected.values()].map(toLabelItem), { codeType, labelType, options, size, logoUrl }, gapMm);
+      await printLabels([...selected.values()].map(toLabelItem), { codeType, labelType, options, size, logoUrl, companyName }, gapMm);
+      // Start the next batch fresh. The browser doesn't say whether its print dialog was cancelled.
+      setSelected(new Map());
     } finally {
       setPrinting(false);
     }
@@ -326,7 +330,8 @@ function PrintLabelBody({ onClose, useDataSource }: { onClose: () => void; useDa
         <Box sx={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 2 }}>
           <Box sx={{ border: '1px solid #E2E8F0', borderRadius: 1, p: 1.5 }}>
             <Typography sx={{ fontSize: 16, fontWeight: 700, mb: 0.5 }}>Display Options</Typography>
-            <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)' }}>
+            <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)' }}>
+              {optionBox('showCompany', 'Show Company Name')}
               {optionBox('showCode', 'Show Item Code')}
               {optionBox('showName', 'Show Item Name')}
               {optionBox('showPrice', 'Show Price')}
@@ -370,7 +375,7 @@ function PrintLabelBody({ onClose, useDataSource }: { onClose: () => void; useDa
               <Box sx={{ width: `${printSize.w * 3.78 * PREVIEW_SCALE}px`, height: `${printSize.h * 3.78 * PREVIEW_SCALE}px`, flexShrink: 0, boxShadow: 1 }}>
                 <Box sx={{ transform: `scale(${PREVIEW_SCALE})`, transformOrigin: 'top left', width: 'max-content' }}>
                   <LabelView item={previewItem} codeType={codeType} labelType={labelType}
-                    options={options} size={printSize} logoUrl={logoUrl} />
+                    options={options} size={printSize} logoUrl={logoUrl} companyName={companyName} />
                 </Box>
               </Box>
             </Box>

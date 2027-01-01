@@ -82,6 +82,8 @@ import { InvoicePDFTemplateModern } from "../SalesHistory/InvoicePDFTemplateMode
 import { InvoicePDFTemplateModern2 } from "../SalesHistory/InvoicePDFTemplateModern2";
 import InvoiceCopyActions from "@components/Common/InvoiceCopyActions";
 import InsufficientStockDialog, { type InsufficientStockInfo } from "@components/Common/InsufficientStockDialog";
+import UpdateItemPriceDialog, { type ItemPriceChange } from "@components/Common/UpdateItemPriceDialog";
+import { useEditMenuItem } from "../MenuItemScreen/useMenuItemApi";
 import { invoiceCopyMark, invoiceCopyTypesForSale } from "@utils/invoiceCopyTypes";
 import { useInvoiceSettingsForSale } from "@hooks/useInvoiceSettingsForSale";
 import { useFreshBranchSettings } from "@hooks/useFreshBranchSettings";
@@ -1037,6 +1039,23 @@ useLayoutEffect(() => {
     setItems(prev => prev.map(i => i.code === code ? { ...i, itemDescription: trimmed } : i));
   }, []);
 
+  // ── Changed unit price → "update the menu item too?" prompt ───
+  const { canEdit: canEditMenuItem } = useModulePermission("Menu Items");
+  const [priceChange, setPriceChange] = useState<ItemPriceChange | null>(null);
+  const { mutate: saveMenuItem, isPending: savingItemPrice } = useEditMenuItem({
+    onSuccess: () => {
+      setPriceChange(null);
+      setToastSeverity('success');
+      setScanMsg("Price updated in Menu Items");
+    },
+    onError: (message) => {
+      // The bill already has the new price; only the menu item was left as it was.
+      setPriceChange(null);
+      setToastSeverity('error');
+      setScanMsg(`Price changed on this bill only — ${message}`);
+    },
+  });
+
   // ── Stock check → "adjust inventory?" prompt ──────────────────
   // Stock levels changed from the prompt apply immediately via this ref; the
   // cached catalogue (react-query + IndexedDB) is patched alongside it.
@@ -1130,7 +1149,7 @@ useLayoutEffect(() => {
   // stay off while one is, so it doesn't fight with a dialog's own scan handling
   // (e.g. AddItemModal's Item ID field owns scans while that modal is open).
   const anyModalOpen = addItemOpen || cameraScanOpen || addCustomerOpen || customerLedgerOpen
-    || discountModalOpen || noteModalOpen || holdDialogOpen || Boolean(saveResult?.open) || Boolean(stockPrompt);
+    || discountModalOpen || noteModalOpen || holdDialogOpen || Boolean(saveResult?.open) || Boolean(stockPrompt) || Boolean(priceChange);
 
   // Auto-detects a connected hardware USB/Bluetooth scanner without requiring the
   // scan bar to be clicked first — active whenever the POS screen has no dialog open.
@@ -1457,6 +1476,25 @@ console.log("test",serverHolds)
     }));
   };
 
+  // Commits a typed unit price (price box blur/Enter/Tab), then asks whether the
+  // menu item itself should get the new price or only this bill.
+  const commitPriceDraft = (item: LineItem, rawValue: string) => {
+    const newSell = Math.max(0, parseFloat(rawValue) || item.sellPrice);
+    const newBase = item.taxInclusive && item.gstPct > 0 ? newSell / (1 + item.gstPct / 100) : newSell;
+    setItems(prev => prev.map(i => {
+      if (i.code !== item.code) return i;
+      const discount = i.discountPct ? parseFloat(((i.discountPct * i.qty * newSell) / 100).toFixed(2)) : i.discount;
+      return { ...i, sellPrice: newSell, unitPrice: newBase, discount, editingPrice: false, priceDraft: undefined };
+    }));
+
+    const uuid = item.uuid || catalogueUuid(item.code);
+    const menuPrice = allProducts.find(p => p.item_id === item.code)?.sell_price;
+    const price = round2(newSell);
+    if (!canEditMenuItem || !uuid || price === round2(item.sellPrice)) return;
+    if (menuPrice !== undefined && price === round2(Number(menuPrice))) return;
+    setPriceChange({ uuid, name: item.description, oldPrice: Number(menuPrice ?? item.sellPrice), newPrice: price });
+  };
+
   const removeItem = (code: string) => {
     setItems(prev => {
       const next = prev.filter(i => i.code !== code);
@@ -1597,6 +1635,8 @@ console.log("test",serverHolds)
 
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
+      // The price question owns the keyboard until it is answered.
+      if (priceChange) return;
       const active  = document.activeElement as HTMLElement;
       const inInput = active?.tagName === "INPUT" || active?.tagName === "TEXTAREA" || active?.tagName === "SELECT";
       if (active?.closest('[role="dialog"]')) return;
@@ -1686,7 +1726,7 @@ console.log("test",serverHolds)
     };
     window.addEventListener("keydown", handler);
     return () => window.removeEventListener("keydown", handler);
-  }, [zone, searchFocus, activeRowIdx, footerFocus, showSuggestions, suggestions, suggestionIdx, customerSuggestionsOpen, customerResults, customerSuggestionIdx, items, posMode, holdEnabled, handleAddItem, handleClear, handleHold, handleSave, selectSuggestion, handleSelectCustomer, startEditQty, startEditPrice, startEditDiscount]);
+  }, [priceChange, zone, searchFocus, activeRowIdx, footerFocus, showSuggestions, suggestions, suggestionIdx, customerSuggestionsOpen, customerResults, customerSuggestionIdx, items, posMode, holdEnabled, handleAddItem, handleClear, handleHold, handleSave, selectSuggestion, handleSelectCustomer, startEditQty, startEditPrice, startEditDiscount]);
 
   const isFooterActive = (f: FooterFocus) => zone === "FOOTER" && footerFocus === f;
   const footerOutline  = (f: FooterFocus) => ({ outline: isFooterActive(f) ? "2.5px solid #C8102E" : "2.5px solid transparent", outlineOffset: 2, transition: "outline 0.12s" });
@@ -2110,8 +2150,8 @@ console.log("test",serverHolds)
         <Typography sx={{ fontSize: 13, color: "#9CA3AF", fontWeight: 700 }}>₹</Typography>
         <TextField inputRef={el => { priceRefs.current[item.code] = el; }} value={item.priceDraft ?? ""}
           onChange={e => setItems(prev => prev.map(i => i.code === item.code ? { ...i, priceDraft: e.target.value.replace(/[^0-9.]/g, "") } : i))}
-          onBlur={() => { if (editCancelledRef.current) { editCancelledRef.current = false; return; } const el = priceRefs.current[item.code]; const newSell = Math.max(0, parseFloat(el?.value ?? "") || item.sellPrice); const newBase = item.taxInclusive && item.gstPct > 0 ? newSell / (1 + item.gstPct / 100) : newSell; setItems(prev => prev.map(i => { if (i.code !== item.code) return i; const discount = i.discountPct ? parseFloat(((i.discountPct * i.qty * newSell) / 100).toFixed(2)) : i.discount; return { ...i, sellPrice: newSell, unitPrice: newBase, discount, editingPrice: false, priceDraft: undefined }; })); setZone("TABLE"); setActiveRowIdx(rowIdx); }}
-          onKeyDown={e => { if (e.key === "Enter" || e.key === "Tab") { e.preventDefault(); e.stopPropagation(); const newSell = Math.max(0, parseFloat((e.target as HTMLInputElement).value) || item.sellPrice); const newBase = item.taxInclusive && item.gstPct > 0 ? newSell / (1 + item.gstPct / 100) : newSell; editCancelledRef.current = true; setItems(prev => prev.map(i => { if (i.code !== item.code) return i; const discount = i.discountPct ? parseFloat(((i.discountPct * i.qty * newSell) / 100).toFixed(2)) : i.discount; return { ...i, sellPrice: newSell, unitPrice: newBase, discount, editingPrice: false, priceDraft: undefined }; })); (e.target as HTMLElement).blur(); setZone("TABLE"); setActiveRowIdx(rowIdx); } if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); editCancelledRef.current = true; setItems(prev => prev.map(i => i.code === item.code ? { ...i, editingPrice: false, priceDraft: undefined } : i)); (e.target as HTMLElement).blur(); setZone("TABLE"); setActiveRowIdx(rowIdx); } }}
+          onBlur={() => { if (editCancelledRef.current) { editCancelledRef.current = false; return; } const el = priceRefs.current[item.code]; commitPriceDraft(item, el?.value ?? ""); setZone("TABLE"); setActiveRowIdx(rowIdx); }}
+          onKeyDown={e => { if (e.key === "Enter" || e.key === "Tab") { e.preventDefault(); e.stopPropagation(); editCancelledRef.current = true; commitPriceDraft(item, (e.target as HTMLInputElement).value); (e.target as HTMLElement).blur(); setZone("TABLE"); setActiveRowIdx(rowIdx); } if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); editCancelledRef.current = true; setItems(prev => prev.map(i => i.code === item.code ? { ...i, editingPrice: false, priceDraft: undefined } : i)); (e.target as HTMLElement).blur(); setZone("TABLE"); setActiveRowIdx(rowIdx); } }}
           size="small" inputProps={{ style: { textAlign: "right", fontWeight: 700, fontSize: 13, padding: "2px 4px", width: 60 } }}
           sx={{ "& .MuiOutlinedInput-root": { borderRadius: 1, "& fieldset": { borderColor: "#1976D2", borderWidth: 2 } }, width: 80 }} />
       </Box>
@@ -3431,6 +3471,12 @@ console.log("test",serverHolds)
           info={stockPrompt}
           onClose={() => setStockPrompt(null)}
           onAdjusted={handleStockAdjusted}
+        />
+        <UpdateItemPriceDialog
+          change={priceChange}
+          saving={savingItemPrice}
+          onKeepForBill={() => setPriceChange(null)}
+          onUpdateItem={() => { if (priceChange) saveMenuItem({ item_uuid: priceChange.uuid, sell_price: priceChange.newPrice }); }}
         />
       </Box>
     </ThemeProvider>
